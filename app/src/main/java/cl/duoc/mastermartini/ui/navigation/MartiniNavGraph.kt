@@ -26,6 +26,7 @@ import cl.duoc.mastermartini.ui.screens.inicio.SplashScreen
 import cl.duoc.mastermartini.ui.screens.intereses.InterestsScreen
 import cl.duoc.mastermartini.ui.screens.perfil.EditarPerfil
 import cl.duoc.mastermartini.ui.screens.perfil.PerfilScreen
+import cl.duoc.mastermartini.ui.screens.publicaciones.PostScreen
 import cl.duoc.mastermartini.ui.screens.video.ReproductorVideoScreen
 import cl.duoc.mastermartini.viewmodel.AppViewModel
 import cl.duoc.mastermartini.viewmodel.DetalleCursoViewModel
@@ -148,6 +149,10 @@ fun MartiniNavGraph(
             )
         }
 
+        composable(MartiniRoutes.PUBLICACIONES) {
+            PostScreen(alVolver = { navController.popBackStack() })
+        }
+
         composable(MartiniRoutes.DETALLE_CURSO) {
             // El cursoId de la ruta lo lee el propio ViewModel con SavedStateHandle.
             val modelo: DetalleCursoViewModel = viewModel()
@@ -189,6 +194,7 @@ fun MartiniNavGraph(
                 alVolver = { navController.popBackStack() },
                 alEditarPerfil = { navController.navigate(MartiniRoutes.EDITAR_PERFIL) },
                 alCrearCuenta = { navController.navigate(MartiniRoutes.REGISTER) },
+                alProbarApi = { navController.navigate(MartiniRoutes.PUBLICACIONES) },
                 alSalirDeLaSesion = { volverAlInicio() },
                 alNavegar = { seccion -> navegarASeccion(seccion) }
             )
