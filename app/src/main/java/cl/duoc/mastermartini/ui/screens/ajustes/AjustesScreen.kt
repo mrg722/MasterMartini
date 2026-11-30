@@ -46,11 +46,11 @@ import cl.duoc.mastermartini.ui.components.SeccionPrincipal
 import cl.duoc.mastermartini.viewmodel.AjustesViewModel
 
 /**
- * Ajustes de la aplicación: apariencia (claro / oscuro / según el sistema),
- * notificaciones y administración de la cuenta guardada en el dispositivo.
+ * Muestro los ajustes: apariencia (claro, oscuro o según el sistema), avisos y
+ * la cuenta guardada en el dispositivo.
  *
- * Toda la lógica vive en [AjustesViewModel]; esta pantalla solo refleja el
- * estado y dispara acciones.
+ * Toda la lógica vive en [AjustesViewModel]: yo reflejo su estado, pido
+ * confirmación antes de cerrar sesión o eliminar la cuenta, y aviso al salir.
  */
 @Composable
 fun AjustesScreen(
@@ -62,9 +62,11 @@ fun AjustesScreen(
     modelo: AjustesViewModel = viewModel()
 ) {
     val estado by modelo.estado.collectAsState()
+    // Estos dos solo controlan si el diálogo está a la vista: no son datos de la cuenta.
     var confirmarCierre by remember { mutableStateOf(false) }
     var confirmarEliminacion by remember { mutableStateOf(false) }
 
+    // Si el modelo cerró la sesión o borró la cuenta, consumo el aviso y salgo al inicio.
     LaunchedEffect(estado.sesionCerrada, estado.cuentaEliminada) {
         if (estado.sesionCerrada || estado.cuentaEliminada) {
             modelo.consumirSalida()
@@ -141,6 +143,7 @@ fun AjustesScreen(
 
             item {
                 MartiniGrupoAjustes(titulo = "Cuenta") {
+                    // Con cuenta ofrezco editarla, cerrar sesión o eliminarla; sin cuenta, crearla.
                     if (estado.existeCuenta) {
                         MartiniFilaAjuste(
                             titulo = estado.perfil.nombre.ifBlank { "Cuenta sin nombre" },
@@ -192,6 +195,7 @@ fun AjustesScreen(
         }
     }
 
+    // Pregunto antes de cerrar sesión, porque devuelve a la pantalla de inicio.
     if (confirmarCierre) {
         AlertDialog(
             onDismissRequest = { confirmarCierre = false },
@@ -216,6 +220,7 @@ fun AjustesScreen(
         )
     }
 
+    // Aquí aviso con más razón: borrar la cuenta no se puede deshacer.
     if (confirmarEliminacion) {
         AlertDialog(
             onDismissRequest = { confirmarEliminacion = false },
@@ -243,12 +248,14 @@ fun AjustesScreen(
     }
 }
 
+/** Explico en una línea qué hace cada tema. */
 private fun descripcionTema(tema: TemaApp): String = when (tema) {
     TemaApp.SISTEMA -> "Sigue la configuración del teléfono"
     TemaApp.CLARO -> "Fondo claro, ideal con mucha luz"
     TemaApp.OSCURO -> "Fondo oscuro, descansa la vista de noche"
 }
 
+/** Elijo el icono que acompaña a cada tema. */
 private fun iconoTema(tema: TemaApp) = when (tema) {
     TemaApp.SISTEMA -> Icons.Filled.Brightness6
     TemaApp.CLARO -> Icons.Filled.LightMode

@@ -14,17 +14,16 @@ import cl.duoc.mastermartini.data.model.TemaApp
 private val Context.almacen by preferencesDataStore(name = "master_martini_prefs")
 
 /**
- * Persistencia local de la aplicación (DataStore de preferencias).
+ * Soy la fuente de datos local de la app (Preferences DataStore). Guardo los
+ * datos de la cuenta y el perfil, los intereses del onboarding, las recetas
+ * favoritas y los ajustes (apariencia y notificaciones).
  *
- * Guarda tres cosas distintas:
- *  - los datos de la cuenta y el perfil,
- *  - los intereses elegidos en el onboarding,
- *  - y los ajustes de la app (apariencia y notificaciones).
- *
- * Todo se expone como [Flow] para que la interfaz reaccione sola a los cambios.
+ * Expongo todo como [Flow] para que los cambios se propaguen solos. Solo los
+ * repositorios me conocen: los ViewModels no hablan conmigo directamente.
  */
 class PreferenciasUsuario(private val contexto: Context) {
 
+    // Nombres con que identifico cada dato dentro del DataStore.
     private object Claves {
         val NOMBRE = stringPreferencesKey("nombre_completo")
         val CORREO = stringPreferencesKey("correo")
@@ -39,25 +38,32 @@ class PreferenciasUsuario(private val contexto: Context) {
         val FAVORITAS = stringSetPreferencesKey("recetas_favoritas")
     }
 
+    // Cuenta y sesión: datos locales de demostración, sin backend detrás. Si no
+    // hay nada guardado, entrego texto vacío.
     val nombreUsuario: Flow<String> = contexto.almacen.data.map { it[Claves.NOMBRE] ?: "" }
     val correoUsuario: Flow<String> = contexto.almacen.data.map { it[Claves.CORREO] ?: "" }
+    // Intereses elegidos en el onboarding y si ese paso ya quedó terminado.
     val interesesUsuario: Flow<Set<String>> = contexto.almacen.data.map { it[Claves.INTERESES] ?: emptySet() }
     val registroCompleto: Flow<Boolean> = contexto.almacen.data.map { it[Claves.ONBOARDING_COMPLETO] ?: false }
 
-    /** `true` mientras la persona no cierre sesión. Al cerrarla, la cuenta se conserva. */
+    /** Entrego `true` mientras la persona no cierre sesión. Al cerrarla, la cuenta se conserva. */
     val sesionActiva: Flow<Boolean> = contexto.almacen.data.map { it[Claves.SESION_ACTIVA] ?: false }
 
-    /** `true` cuando existe una cuenta guardada en el dispositivo. */
+    /** Entrego `true` cuando hay un nombre o un correo guardado, o sea, cuando existe cuenta en el dispositivo. */
     val existeCuenta: Flow<Boolean> = contexto.almacen.data.map { preferencias ->
         !preferencias[Claves.CORREO].isNullOrBlank() || !preferencias[Claves.NOMBRE].isNullOrBlank()
     }
 
+    // Ajustes de la app. Si nunca se tocaron, uso tema según el sistema y
+    // notificaciones encendidas.
     val temaApp: Flow<TemaApp> = contexto.almacen.data.map { TemaApp.desdeClave(it[Claves.TEMA]) }
 
     val notificacionesActivas: Flow<Boolean> = contexto.almacen.data.map { it[Claves.NOTIFICACIONES] ?: true }
 
+    // Favoritas: entrego los identificadores de las recetas marcadas.
     val recetasFavoritas: Flow<Set<String>> = contexto.almacen.data.map { it[Claves.FAVORITAS] ?: emptySet() }
 
+    /** Armo el perfil completo juntando los campos guardados y rellenando los que falten. */
     val perfilUsuario: Flow<PerfilUsuario> = contexto.almacen.data.map { preferencias ->
         PerfilUsuario(
             nombre = preferencias[Claves.NOMBRE].orEmpty(),
@@ -68,6 +74,7 @@ class PreferenciasUsuario(private val contexto: Context) {
         )
     }
 
+    /** Guardo los campos del perfil sin espacios de más; la foto solo si viene. */
     suspend fun guardarPerfil(perfil: PerfilUsuario) {
         contexto.almacen.edit { preferencias ->
             preferencias[Claves.NOMBRE] = perfil.nombre.trim()
@@ -78,6 +85,7 @@ class PreferenciasUsuario(private val contexto: Context) {
         }
     }
 
+    /** Guardo la cuenta recién creada y dejo la sesión iniciada al tiro. */
     suspend fun guardarCuenta(nombre: String, correo: String) {
         contexto.almacen.edit { preferencias ->
             preferencias[Claves.NOMBRE] = nombre
@@ -86,6 +94,7 @@ class PreferenciasUsuario(private val contexto: Context) {
         }
     }
 
+    /** Guardo los intereses y con eso doy el onboarding por terminado y la sesión por iniciada. */
     suspend fun guardarIntereses(intereses: Set<String>) {
         contexto.almacen.edit { preferencias ->
             preferencias[Claves.INTERESES] = intereses
@@ -94,19 +103,21 @@ class PreferenciasUsuario(private val contexto: Context) {
         }
     }
 
+    /** Guardo la apariencia elegida usando la clave del tema. */
     suspend fun guardarTema(tema: TemaApp) {
         contexto.almacen.edit { preferencias ->
             preferencias[Claves.TEMA] = tema.clave
         }
     }
 
+    /** Guardo si las notificaciones quedan activadas o desactivadas. */
     suspend fun guardarNotificaciones(activas: Boolean) {
         contexto.almacen.edit { preferencias ->
             preferencias[Claves.NOTIFICACIONES] = activas
         }
     }
 
-    /** Marca la sesión como iniciada sin tocar el resto de los datos de la cuenta. */
+    /** Marco la sesión como iniciada sin tocar el resto de los datos de la cuenta. */
     suspend fun iniciarSesion() {
         contexto.almacen.edit { preferencias ->
             preferencias[Claves.SESION_ACTIVA] = true
@@ -114,7 +125,7 @@ class PreferenciasUsuario(private val contexto: Context) {
     }
 
     /**
-     * Cierra la sesión conservando la cuenta, los intereses y los ajustes, para
+     * Cierro la sesión conservando la cuenta, los intereses y los ajustes, para
      * que al volver a entrar no haya que registrarse de nuevo.
      */
     suspend fun cerrarSesion() {
@@ -124,10 +135,9 @@ class PreferenciasUsuario(private val contexto: Context) {
     }
 
     /**
-     * Elimina por completo la cuenta guardada en el dispositivo: datos de
-     * perfil, intereses, favoritas y estado de onboarding. Los ajustes de
-     * apariencia se conservan porque son preferencias del dispositivo, no de la
-     * cuenta.
+     * Borro por completo la cuenta guardada en el dispositivo: perfil,
+     * intereses, favoritas y estado de onboarding. Conservo el tema y las
+     * notificaciones porque son preferencias del dispositivo, no de la cuenta.
      */
     suspend fun eliminarCuenta() {
         contexto.almacen.edit { preferencias ->
@@ -139,7 +149,7 @@ class PreferenciasUsuario(private val contexto: Context) {
         }
     }
 
-    /** Agrega o quita una receta de favoritas y devuelve el nuevo estado. */
+    /** Agrego la receta a favoritas si no estaba, y la saco si ya estaba. */
     suspend fun alternarFavorita(recetaId: String) {
         contexto.almacen.edit { preferencias ->
             val actuales = preferencias[Claves.FAVORITAS] ?: emptySet()

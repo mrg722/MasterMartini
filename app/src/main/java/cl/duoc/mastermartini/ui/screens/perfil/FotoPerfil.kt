@@ -22,6 +22,10 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+/**
+ * Muestro la foto de perfil redonda a partir de su uri. La leo fuera del hilo
+ * principal y, si no hay foto o no se puede abrir, dibujo el icono de persona.
+ */
 @Composable
 fun FotoPerfil(uriTexto: String?, modifier: Modifier = Modifier) {
     val contexto = LocalContext.current

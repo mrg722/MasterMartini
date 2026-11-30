@@ -8,22 +8,24 @@ import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.sp
 
 /*
- * Escala tipográfica Master Martini.
- * Solo fuentes del sistema (FontFamily.Default / SansSerif).
- * Pensada para lectura cómoda en adultos mayores: cuerpo desde 15sp,
- * nada bajo 13sp, interlineado 1.45-1.55 en texto corrido y jerarquía
- * marcada por peso + tamaño (no por color).
+ * Armo la escala tipográfica de Master Martini usando solo fuentes del sistema.
+ * La pienso para lectura cómoda en adultos mayores: cuerpo desde 15sp, nada
+ * bajo 13sp, interlineado holgado y jerarquía marcada por peso y tamaño, no
+ * por color.
  */
 
+/** Uso esta familia del sistema para los títulos. */
 private val Titulos = FontFamily.Default
+/** Uso esta otra familia del sistema para el texto corrido. */
 private val Cuerpo = FontFamily.SansSerif
 
-/** Recorta el interlineado sobrante arriba y abajo del párrafo. */
+/** Centro cada línea dentro de su alto y no recorto el espacio sobrante. */
 private val alineacionLinea = LineHeightStyle(
     alignment = LineHeightStyle.Alignment.Center,
     trim = LineHeightStyle.Trim.None
 )
 
+/** Armo un estilo de título con la familia de títulos y el tamaño, alto, peso y espaciado que me pasen. */
 private fun titulo(
     tamano: Int,
     alto: Int,
@@ -38,6 +40,7 @@ private fun titulo(
     lineHeightStyle = alineacionLinea
 )
 
+/** Armo un estilo de texto con la familia de cuerpo; por omisión va en peso normal y espaciado 0.1. */
 private fun cuerpo(
     tamano: Int,
     alto: Int,
@@ -52,6 +55,7 @@ private fun cuerpo(
     lineHeightStyle = alineacionLinea
 )
 
+/** Expongo la escala completa que toma el tema, de las portadas a las etiquetas chicas. */
 val MartiniTypography = Typography(
     // Portadas y splash
     displayLarge = titulo(44, 52, FontWeight.Bold, -0.5),

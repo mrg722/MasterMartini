@@ -47,12 +47,11 @@ import cl.duoc.mastermartini.ui.components.MartiniEtiqueta
 import cl.duoc.mastermartini.ui.components.MartiniTopBar
 
 /**
- * Reproduce un video de YouTube dentro de la aplicación.
+ * Reproduzco el video dentro de la aplicación, en un [WebView] con el
+ * reproductor embebido de YouTube.
  *
- * La reproducción ocurre en un [WebView] con el reproductor embebido de
- * YouTube. Como algunos canales no permiten la reproducción embebida, siempre
- * queda disponible el botón para abrir el video en la aplicación de YouTube o
- * en el navegador.
+ * Como algunos canales no permiten la inserción, siempre dejo disponible el
+ * botón para abrirlo en YouTube o en el navegador.
  */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
@@ -65,6 +64,7 @@ fun ReproductorVideoScreen(
     var cargando by remember(video.youtubeId) { mutableStateOf(true) }
     var errorCarga by remember(video.youtubeId) { mutableStateOf<String?>(null) }
 
+    // Creo el WebView una vez por video y aviso cuando termina de cargar o falla.
     val vistaWeb = remember(video.youtubeId) {
         WebView(contexto).apply {
             layoutParams = ViewGroup.LayoutParams(
@@ -97,6 +97,7 @@ fun ReproductorVideoScreen(
         }
     }
 
+    // Al salir detengo y destruyo el WebView para no dejar el video sonando.
     DisposableEffect(vistaWeb) {
         onDispose {
             vistaWeb.stopLoading()
@@ -159,6 +160,7 @@ fun ReproductorVideoScreen(
                 icono = Icons.Filled.PlayCircle
             )
 
+            // Salida a YouTube o al navegador; si no hay app que lo abra, lo aviso.
             MartiniAccentButton(
                 text = "Abrir en YouTube",
                 onClick = {

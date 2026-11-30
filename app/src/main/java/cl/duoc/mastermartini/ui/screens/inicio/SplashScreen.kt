@@ -34,11 +34,11 @@ import cl.duoc.mastermartini.ui.components.MartiniEtiqueta
 import cl.duoc.mastermartini.ui.theme.MasterMartiniTheme
 
 /**
- * Pantalla de inicio. La aplicación se queda aquí hasta que la persona pulsa
- * el botón: nunca entra sola al catálogo.
+ * Doy la bienvenida y me quedo aquí hasta que la persona pulsa el botón: nunca
+ * entro sola al catálogo.
  *
- * @param sesionIniciada si ya hay una sesión abierta, el botón invita a volver
- *   a entrar en lugar de ofrecer el registro.
+ * @param sesionIniciada si ya hay una sesión abierta, cambio el texto del botón
+ *   para invitar a volver a entrar en vez de ofrecer el registro.
  */
 @Composable
 fun SplashScreen(
@@ -127,6 +127,7 @@ fun SplashScreen(
     }
 }
 
+/** Me muestro en el tema claro, sin sesión abierta. */
 @Preview(showBackground = true)
 @Composable
 private fun SplashScreenPreview() {
@@ -135,6 +136,7 @@ private fun SplashScreenPreview() {
     }
 }
 
+/** Me muestro en el tema oscuro y con la sesión ya iniciada. */
 @Preview(showBackground = true)
 @Composable
 private fun SplashScreenOscuroPreview() {

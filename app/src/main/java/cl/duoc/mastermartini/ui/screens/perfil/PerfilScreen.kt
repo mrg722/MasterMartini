@@ -96,6 +96,7 @@ fun PerfilScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
+                        // Sin nombre guardado muestro "Invitado", y el correo solo si existe.
                         FotoPerfil(uriTexto = perfil.fotoUri)
                         Text(
                             text = perfil.nombre.ifBlank { "Invitado" },
@@ -179,6 +180,7 @@ fun PerfilScreen(
     }
 }
 
+/** Dibujo una cifra del resumen con su etiqueta debajo (guardadas, intereses). */
 @Composable
 private fun DatoResumen(valor: String, etiqueta: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {

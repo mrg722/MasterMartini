@@ -13,8 +13,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * Estado que vale para toda la aplicación: la apariencia elegida y si hay una
- * sesión abierta.
+ * Guardo el estado que vale para toda la aplicación: la apariencia elegida y si
+ * hay una sesión abierta.
  */
 data class EstadoApp(
     val tema: TemaApp = TemaApp.SISTEMA,

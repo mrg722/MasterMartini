@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.IOException
 
-/** Estado de la pantalla de selección de intereses. */
+/** Guardo el estado de la selección de intereses: los que se ofrecen y los que van marcados. */
 data class EstadoIntereses(
     val disponibles: List<Interest> = emptyList(),
     val seleccionados: Set<String> = emptySet(),

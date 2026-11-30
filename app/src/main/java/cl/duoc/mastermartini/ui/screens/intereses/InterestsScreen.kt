@@ -92,6 +92,7 @@ fun InterestsScreen(
 ) {
     val estado by modelo.estado.collectAsState()
 
+    // Cuando el modelo termina de guardar la selección, aviso para continuar al catálogo.
     LaunchedEffect(estado.guardadoCompleto) {
         if (estado.guardadoCompleto) {
             onContinuar()
@@ -150,6 +151,10 @@ fun InterestsScreen(
     }
 }
 
+/**
+ * Dibujo la tarjeta cuadrada de un interés y aviso cuando la tocan. Al estar
+ * seleccionada animo su borde, su elevación y el tamaño del icono.
+ */
 @Composable
 private fun InterestCard(
     interes: Interest,
@@ -211,6 +216,7 @@ private fun InterestCard(
     }
 }
 
+/** Me muestro con la grilla de intereses para revisar el diseño. */
 @Preview(showBackground = true, heightDp = 800)
 @Composable
 private fun InterestsScreenPreview() {

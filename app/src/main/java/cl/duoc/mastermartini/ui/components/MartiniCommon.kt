@@ -72,7 +72,7 @@ import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
 import java.net.URL
 
-/** Secciones de la barra inferior, compartidas por las pantallas principales. */
+/** Enumero las secciones de la barra inferior, cada una con su etiqueta y su ícono. */
 enum class SeccionPrincipal(val etiqueta: String, val icono: ImageVector) {
     RECETAS("Recetas", Icons.Filled.Restaurant),
     CURSOS("Cursos", Icons.AutoMirrored.Filled.MenuBook),
@@ -81,8 +81,8 @@ enum class SeccionPrincipal(val etiqueta: String, val icono: ImageVector) {
 }
 
 /**
- * Barra inferior única para todas las pantallas principales, de modo que la
- * navegación se vea y se comporte igual en cualquier parte de la app.
+ * Dibujo la barra inferior con las cuatro secciones y marco la que está
+ * activa. Aviso del cambio solo cuando tocan una sección distinta.
  */
 @Composable
 fun MartiniBottomBar(
@@ -120,7 +120,10 @@ fun MartiniBottomBar(
     }
 }
 
-/** Barra superior con título, subtítulo opcional y botón de volver. */
+/**
+ * Dibujo la barra superior con el título y, si llegan, el subtítulo, la flecha
+ * de volver y las acciones de la derecha.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MartiniTopBar(
@@ -169,7 +172,7 @@ fun MartiniTopBar(
     )
 }
 
-/** Encabezado de sección con acción opcional a la derecha. */
+/** Dibujo el encabezado de una sección: el título y, si llega, un detalle abajo. */
 @Composable
 fun MartiniTituloSeccion(
     titulo: String,
@@ -193,7 +196,7 @@ fun MartiniTituloSeccion(
     }
 }
 
-/** Etiqueta compacta con ícono, para metadatos como el tiempo o la dificultad. */
+/** Dibujo una etiqueta compacta con ícono y texto, para datos como el tiempo o la dificultad. */
 @Composable
 fun MartiniEtiqueta(
     texto: String,
@@ -224,9 +227,9 @@ fun MartiniEtiqueta(
 }
 
 /**
- * Portada de un contenido. Intenta descargar la miniatura real del video y,
- * mientras tanto o si falla, muestra un degradado con un ícono para que la
- * tarjeta nunca se vea vacía.
+ * Muestro la portada de un contenido: pido la miniatura y, mientras no la
+ * tengo o si falla, dejo un degradado con un ícono. Cuando llega la imagen la
+ * hago aparecer de a poco y le agrego el velo oscuro y el botón de play.
  */
 @Composable
 fun MartiniPortada(
@@ -297,7 +300,11 @@ fun MartiniPortada(
     }
 }
 
-/** Tarjeta de receta del catálogo: ocupa el ancho completo y se apila en vertical. */
+/**
+ * Dibujo la tarjeta de una receta: portada 16:9, el corazón de favoritas
+ * arriba a la derecha, el título con su descripción y las etiquetas de
+ * minutos y dificultad. Si tiene video marco la portada con un distintivo.
+ */
 @Composable
 fun MartiniTarjetaReceta(
     titulo: String,
@@ -392,7 +399,10 @@ fun MartiniTarjetaReceta(
     }
 }
 
-/** Tarjeta de un curso en el listado de cursos. */
+/**
+ * Dibujo la tarjeta de un curso: la portada cuadrada a la izquierda y, al
+ * lado, el título, la descripción y una etiqueta con el resumen.
+ */
 @Composable
 fun MartiniTarjetaCurso(
     titulo: String,
@@ -445,8 +455,8 @@ fun MartiniTarjetaCurso(
 }
 
 /**
- * Tarjeta de video: portada con botón de reproducción, título, canal y
- * duración. Es la pieza que aparece dentro de cada receta y de cada clase.
+ * Dibujo la tarjeta de un video: portada con botón de play, una etiqueta
+ * opcional en mayúsculas arriba, el título y la línea de canal y duración.
  */
 @Composable
 fun MartiniTarjetaVideo(
@@ -502,7 +512,11 @@ fun MartiniTarjetaVideo(
     }
 }
 
-/** Fila de ajuste: ícono, título, descripción y un control opcional a la derecha. */
+/**
+ * Dibujo una fila de ajuste: ícono en recuadro, título, descripción opcional
+ * y un control a la derecha. Me pinto en rojo si es destructiva, apagada si
+ * está deshabilitada, y solo reacciono al toque cuando estoy habilitada.
+ */
 @Composable
 fun MartiniFilaAjuste(
     titulo: String,
@@ -575,7 +589,7 @@ fun MartiniFilaAjuste(
     }
 }
 
-/** Contenedor con fondo de tarjeta para agrupar filas de ajustes. */
+/** Agrupo filas de ajustes dentro de una tarjeta y, si llega, les pongo un título arriba. */
 @Composable
 fun MartiniGrupoAjustes(
     modifier: Modifier = Modifier,
@@ -603,7 +617,7 @@ fun MartiniGrupoAjustes(
     }
 }
 
-/** Mensaje para listas vacías, en vez de dejar la pantalla en blanco. */
+/** Muestro un ícono en círculo, un título y un mensaje cuando una lista queda vacía. */
 @Composable
 fun MartiniEstadoVacio(
     titulo: String,
@@ -646,7 +660,10 @@ fun MartiniEstadoVacio(
     }
 }
 
-/** Aviso breve que aparece y desaparece con animación. */
+/**
+ * Muestro un aviso breve mientras haya mensaje, apareciendo y desapareciendo
+ * con un fundido. Uso los colores de error o los de acento según me indiquen.
+ */
 @Composable
 fun MartiniAviso(
     mensaje: String?,
@@ -687,15 +704,15 @@ fun MartiniAviso(
 // ---------------------------------------------------------------------------
 
 /**
- * Caché en memoria de las miniaturas ya descargadas. Evita volver a pedir la
+ * Guardo en memoria las miniaturas ya descargadas, así no pido de nuevo la
  * misma imagen cada vez que la lista se recompone o se vuelve a desplazar.
  */
 private val cacheMiniaturas = mutableMapOf<String, ImageBitmap>()
 
 /**
- * Descarga (una sola vez) la miniatura indicada y la entrega como estado de
- * Compose. Devuelve `null` mientras carga o si no se pudo obtener, para que
- * quien la use muestre su alternativa.
+ * Descargo una sola vez la miniatura indicada y la entrego como estado de
+ * Compose. Devuelvo `null` mientras carga o si no la pude obtener, para que
+ * quien me llame muestre su alternativa.
  */
 @Composable
 private fun recordarMiniatura(url: String?): ImageBitmap? {
@@ -713,6 +730,11 @@ private fun recordarMiniatura(url: String?): ImageBitmap? {
     return imagen
 }
 
+/**
+ * Bajo la imagen por HTTP en un hilo de entrada/salida, con 8 segundos de
+ * espera. Devuelvo `null` si la respuesta no es exitosa o si algo falla, y
+ * siempre cierro la conexión al terminar.
+ */
 private suspend fun descargarImagen(url: String): ImageBitmap? = withContext(Dispatchers.IO) {
     var conexion: HttpURLConnection? = null
     try {

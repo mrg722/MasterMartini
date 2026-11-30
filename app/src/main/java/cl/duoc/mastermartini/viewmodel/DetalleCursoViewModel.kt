@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Estado del detalle de un curso.
+ * Guardo el curso que muestra la pantalla de detalle.
  *
  * @param curso `null` cuando la ruta trae un identificador que no existe.
  */

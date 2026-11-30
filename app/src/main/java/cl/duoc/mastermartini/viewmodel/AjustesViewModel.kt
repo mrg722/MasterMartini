@@ -15,9 +15,10 @@ import kotlinx.coroutines.launch
 import java.io.IOException
 
 /**
- * Estado de la pantalla de ajustes.
+ * Llevo lo que la pantalla de ajustes necesita mostrar: apariencia,
+ * notificaciones, perfil, estado de la cuenta y los avisos de cada acción.
  *
- * @param cuentaEliminada se vuelve `true` una sola vez para que la interfaz
+ * @param cuentaEliminada me vuelvo `true` una sola vez para que la interfaz
  *   navegue de salida; se limpia con [AjustesViewModel.consumirSalida].
  */
 data class EstadoAjustes(
@@ -33,14 +34,21 @@ data class EstadoAjustes(
     val cuentaEliminada: Boolean = false
 )
 
+/**
+ * Manejo la pantalla de ajustes: observo los datos que entrega
+ * [UsuarioRepository] y, cuando se cambia algo, le pido a él que lo guarde. No
+ * toco el almacenamiento local por mi cuenta.
+ */
 class AjustesViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
 
     private val usuarios = UsuarioRepository(aplicacion)
 
     private val estadoMutable = MutableStateFlow(EstadoAjustes())
+    /** Expongo el estado de solo lectura para que la pantalla lo observe. */
     val estado: StateFlow<EstadoAjustes> = estadoMutable.asStateFlow()
 
     init {
+        // Junto los cinco flujos del repositorio y vuelco cada cambio al estado.
         viewModelScope.launch {
             combine(
                 usuarios.tema,
@@ -64,6 +72,7 @@ class AjustesViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
         }
     }
 
+    // Agrupo los cinco valores combinados, porque combine solo entrega uno.
     private data class Quintupla(
         val tema: TemaApp,
         val notificaciones: Boolean,
@@ -72,6 +81,7 @@ class AjustesViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
         val sesionActiva: Boolean
     )
 
+    /** Guardo la apariencia elegida y dejo un mensaje de confirmación. Si ya era esa, no hago nada. */
     fun cambiarTema(tema: TemaApp) {
         if (tema == estadoMutable.value.tema) return
         viewModelScope.launch {
@@ -84,6 +94,7 @@ class AjustesViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
         }
     }
 
+    /** Guardo si las notificaciones quedan activadas y aviso el resultado. */
     fun cambiarNotificaciones(activas: Boolean) {
         viewModelScope.launch {
             try {
@@ -100,6 +111,7 @@ class AjustesViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
         }
     }
 
+    /** Cierro la sesión conservando la cuenta y marco la bandera para que la pantalla navegue. */
     fun cerrarSesion() {
         if (estadoMutable.value.procesando) return
         estadoMutable.update { it.copy(procesando = true, error = null, mensaje = null) }
@@ -113,6 +125,7 @@ class AjustesViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
         }
     }
 
+    /** Pido borrar la cuenta del dispositivo y marco la bandera para que la pantalla navegue. */
     fun eliminarCuenta() {
         if (estadoMutable.value.procesando) return
         estadoMutable.update { it.copy(procesando = true, error = null, mensaje = null) }
@@ -126,11 +139,12 @@ class AjustesViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
         }
     }
 
-    /** Limpia las banderas de navegación una vez que la interfaz ya reaccionó. */
+    /** Limpio las banderas de navegación una vez que la interfaz ya reaccionó. */
     fun consumirSalida() {
         estadoMutable.update { it.copy(sesionCerrada = false, cuentaEliminada = false) }
     }
 
+    /** Borro el mensaje y el error una vez que ya se mostraron. */
     fun consumirMensaje() {
         estadoMutable.update { it.copy(mensaje = null, error = null) }
     }

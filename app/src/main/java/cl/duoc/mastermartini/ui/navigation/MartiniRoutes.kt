@@ -1,5 +1,9 @@
 package cl.duoc.mastermartini.ui.navigation
 
+/**
+ * Guardo el nombre de cada destino en un solo lugar, para que nadie escriba la
+ * ruta a mano. Las que llevan un dato lo declaran entre llaves.
+ */
 object MartiniRoutes {
     const val SPLASH = "splash"
     const val REGISTER = "register"
@@ -14,8 +18,12 @@ object MartiniRoutes {
     const val DETALLE_CURSO = "curso/{cursoId}"
     const val VIDEO = "video/{videoId}"
 
+    /** Armo la ruta al detalle de una receta con su id ya puesto. */
     fun detalle(recetaId: String) = "detalle/$recetaId"
+    /** Armo la ruta a la preparación paso a paso de una receta. */
     fun preparacion(recetaId: String) = "preparacion/$recetaId"
+    /** Armo la ruta al detalle de un curso. */
     fun curso(cursoId: String) = "curso/$cursoId"
+    /** Armo la ruta del reproductor con el id del video de YouTube. */
     fun video(videoId: String) = "video/$videoId"
 }

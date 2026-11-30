@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Estado del reproductor.
+ * Guardo el video que hay que reproducir y de qué receta viene.
  *
  * @param video `null` cuando la ruta trae un identificador que no existe.
  * @param tituloReceta nombre de la receta a la que pertenece el video, para dar contexto.

@@ -149,6 +149,7 @@ fun MartiniNavGraph(
         }
 
         composable(MartiniRoutes.DETALLE_CURSO) {
+            // El cursoId de la ruta lo lee el propio ViewModel con SavedStateHandle.
             val modelo: DetalleCursoViewModel = viewModel()
             val estado by modelo.estado.collectAsState()
             val curso = estado.curso
@@ -194,10 +195,12 @@ fun MartiniNavGraph(
         }
 
         composable(MartiniRoutes.DETALLE) {
+            // Igual que en el curso: el recetaId viaja en la ruta y lo resuelve el ViewModel.
             val modelo: DetalleRecetaViewModel = viewModel()
             val estado by modelo.estado.collectAsState()
             val receta = estado.receta
             if (receta == null) {
+                // Si la receta no existe, me salgo del destino como efecto.
                 LaunchedEffect(Unit) { navController.popBackStack() }
             } else {
                 DetalleRecetaScreen(
@@ -214,6 +217,7 @@ fun MartiniNavGraph(
         }
 
         composable(MartiniRoutes.PREPARACION) {
+            // El avance entre pasos lo lleva el ViewModel; yo solo le paso los avisos.
             val modelo: PreparacionViewModel = viewModel()
             val estado by modelo.estado.collectAsState()
             if (estado.receta == null) {
@@ -232,6 +236,7 @@ fun MartiniNavGraph(
         }
 
         composable(MartiniRoutes.VIDEO) {
+            // El videoId de la ruta también lo resuelve su ViewModel, no yo.
             val modelo: ReproductorVideoViewModel = viewModel()
             val estado by modelo.estado.collectAsState()
             val video = estado.video

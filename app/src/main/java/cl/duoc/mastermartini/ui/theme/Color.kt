@@ -7,19 +7,18 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 
 /*
- * Paleta Master Martini
- * Dirección: cocina chilena de campo — papel crema tibio, verde de hierba fresca
- * y acento cobre/naranjo tostado. Todos los tonos de texto y de acento están
- * elegidos para cumplir 4.5:1 sobre su fondo previsto (usuarios mayores de 50).
+ * Guardo la paleta de Master Martini: cocina chilena de campo, con papel crema
+ * tibio, verde de hierba fresca y acento cobre/naranjo tostado. Elijo los tonos
+ * de texto y de acento para cumplir 4.5:1 sobre su fondo previsto.
  *
- * Los `val` de este archivo son constantes: NO cambian con el modo oscuro.
- * Para color que deba invertirse usa MaterialTheme.colorScheme.
+ * Mis `val` son constantes: NO cambian con el modo oscuro. Para un color que
+ * deba invertirse, usa MaterialTheme.colorScheme.
  */
 
 // ---------------------------------------------------------------------------
 // Verdes (marca)
 // ---------------------------------------------------------------------------
-/** Verde de marca. 4.8:1 sobre crema, 3.3:1 sobre superficie oscura. */
+/** Soy el verde de marca (4.8:1 sobre crema), con su versión oscura y su clara al lado. */
 val MartiniGreen = Color(0xFF27803F)
 val MartiniGreenDark = Color(0xFF11431F)
 val MartiniGreenLight = Color(0xFFD7EDDC)
@@ -27,13 +26,14 @@ val MartiniGreenLight = Color(0xFFD7EDDC)
 // ---------------------------------------------------------------------------
 // Naranjos / cobre (acento)
 // ---------------------------------------------------------------------------
-/** Cobre tostado. 5.1:1 con texto blanco encima. */
+/** Soy el cobre tostado del acento (5.1:1 con texto blanco encima), con su versión clara al lado. */
 val MartiniOrange = Color(0xFFB9501A)
 val MartiniOrangeLight = Color(0xFFFBE0CD)
 
 // ---------------------------------------------------------------------------
 // Fondos y superficies (modo claro)
 // ---------------------------------------------------------------------------
+/** Pongo los cremas de fondo y el blanco cálido de las superficies. */
 val MartiniCream = Color(0xFFFBF6EC)
 val MartiniCreamAlt = Color(0xFFF2EADA)
 val MartiniSurface = Color(0xFFFFFCF6)
@@ -41,20 +41,22 @@ val MartiniSurface = Color(0xFFFFFCF6)
 // ---------------------------------------------------------------------------
 // Texto, bordes y estados
 // ---------------------------------------------------------------------------
+/** Doy los dos tonos de texto: el principal y el secundario, más apagado. */
 val MartiniTextPrimary = Color(0xFF221E19)
 val MartiniTextSecondary = Color(0xFF5A5146)
 
-/** Borde visible (3.6:1 sobre superficie clara): campos, contornos de tarjeta. */
+/** Soy el borde visible (3.6:1 sobre superficie clara) de campos y contornos de tarjeta. */
 val MartiniBorder = Color(0xFF8E8373)
 
-/** Línea suave, solo decorativa (divisores). No usar para contornos de campos. */
+/** Soy la línea suave y decorativa de los divisores; no sirvo para contornos de campos. */
 val MartiniBorderSuave = Color(0xFFE0D6C4)
 
+/** Soy el rojo de los errores. */
 val MartiniError = Color(0xFFB3261E)
 
 // ---------------------------------------------------------------------------
-// Colores de apoyo (iconos y chips de categoría). Tonos medios pensados para
-// seguir siendo visibles tanto en claro como en oscuro (>= 3.5:1 en ambos).
+// Colores de apoyo para iconos y chips de categoría. Son tonos medios, para
+// seguir visibles tanto en claro como en oscuro.
 // ---------------------------------------------------------------------------
 val MartiniPeach = Color(0xFFC06A1E)
 val MartiniTeal = Color(0xFF1F7A6B)
@@ -65,7 +67,7 @@ val MartiniBlue = Color(0xFF2E6FA8)
 // Tokens nuevos para pantallas
 // ---------------------------------------------------------------------------
 
-/** Base de categoría para modo CLARO. Texto blanco encima cumple 4.5:1. */
+/** Guardo los colores base de categoría para el modo CLARO, pensados con texto blanco encima. */
 val coloresDeCategoria: List<Color> = listOf(
     Color(0xFFBE5A1E), // zapallo tostado
     Color(0xFF1F7A5A), // cilantro
@@ -75,7 +77,7 @@ val coloresDeCategoria: List<Color> = listOf(
     Color(0xFF6B4A8F)  // maqui
 )
 
-/** Mismas categorías, en el mismo orden, para modo OSCURO (texto oscuro encima). */
+/** Guardo las mismas categorías, en el mismo orden, para el modo OSCURO (texto oscuro encima). */
 val coloresDeCategoriaOscuro: List<Color> = listOf(
     Color(0xFFE8A05C),
     Color(0xFF66C9A3),
@@ -85,16 +87,18 @@ val coloresDeCategoriaOscuro: List<Color> = listOf(
     Color(0xFFBCA3DE)
 )
 
-/** Velo para poner texto sobre fotografías de recetas. */
+/** Soy el velo negro semitransparente para poner texto sobre fotografías de recetas. */
 val MartiniScrimImagen = Color(0xB3000000)
 
+/** Soy el negro de horno con que oscurezco los gradientes en modo oscuro. */
 private val MartiniNegroHorno = Color(0xFF141612)
 
+/** Decido si el tema va en oscuro mirando si la luminancia del fondo baja de 0.5. */
 private fun esTemaOscuro(fondo: Color): Boolean = fondo.luminance() < 0.5f
 
 /**
- * Color base de la categoría [indice] ya resuelto para el tema vigente.
- * El índice se envuelve, así que cualquier entero es válido.
+ * Entrego el color base de la categoría [indice] según el tema vigente.
+ * Doy vuelta el índice sobre la lista, así que cualquier entero me sirve.
  */
 @Composable
 fun colorDeCategoria(indice: Int): Color {
@@ -104,8 +108,8 @@ fun colorDeCategoria(indice: Int): Color {
 }
 
 /**
- * Dos colores para `Brush.linearGradient(...)` en tarjetas de receta,
- * resueltos según el tema vigente.
+ * Entrego dos colores para `Brush.linearGradient(...)`: el base de la
+ * categoría y el mismo oscurecido, según el tema vigente.
  */
 @Composable
 fun gradienteDeCategoria(indice: Int): List<Color> {
@@ -115,7 +119,7 @@ fun gradienteDeCategoria(indice: Int): List<Color> {
     return listOf(base, fin)
 }
 
-/** Color de texto/icono legible encima de [colorDeCategoria] o su gradiente. */
+/** Entrego el color de texto o ícono que se lee encima de [colorDeCategoria] o su gradiente. */
 @Composable
 fun contenidoSobreCategoria(): Color =
     if (esTemaOscuro(MaterialTheme.colorScheme.surface)) Color(0xFF1A1206) else Color.White
