@@ -150,7 +150,11 @@ fun CatalogScreen(
                         FiltroCatalogo.CON_VIDEO -> "Recetas con video"
                         FiltroCatalogo.FAVORITAS -> "Tus recetas guardadas"
                     },
-                    detalle = "${recetas.size} de ${estado.totalConVideo} recetas tienen video",
+                    detalle = if (estado.vieneDelServidor) {
+                        "${recetas.size} de ${estado.totalConVideo} recetas tienen video · actualizado desde el servidor"
+                    } else {
+                        "${recetas.size} de ${estado.totalConVideo} recetas tienen video"
+                    },
                     modifier = Modifier.animateContentSize()
                 )
             }

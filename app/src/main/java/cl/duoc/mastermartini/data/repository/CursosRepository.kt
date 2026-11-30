@@ -12,10 +12,10 @@ import cl.duoc.mastermartini.data.model.Curso
 class CursosRepository(private val recetas: RecetasRepository = RecetasRepository()) {
 
     /** Devuelvo todos los cursos disponibles. */
-    fun obtenerCursos(): List<Curso> = cursos
+    fun obtenerCursos(): List<Curso> = construirCursos()
 
     /** Busco un curso por su identificador; devuelvo `null` si no existe. */
-    fun buscarCurso(cursoId: String?): Curso? = cursos.firstOrNull { it.id == cursoId }
+    fun buscarCurso(cursoId: String?): Curso? = construirCursos().firstOrNull { it.id == cursoId }
 
     /**
      * Construyo una clase a partir de una receta. Si la receta no existe o no
@@ -27,9 +27,10 @@ class CursosRepository(private val recetas: RecetasRepository = RecetasRepositor
         return ClaseCurso(titulo = titulo, resumen = resumen, video = video, recetaId = receta.id)
     }
 
-    /** Dejo los cursos armados una sola vez, la primera vez que alguien los pide. */
-    private val cursos: List<Curso> by lazy { construirCursos() }
-
+    /**
+     * Armo los cursos cada vez que me los piden, a partir de las recetas que
+     * haya en ese momento, para que reflejen lo que entregó el servicio.
+     */
     private fun construirCursos(): List<Curso> = listOfNotNull(
         Curso(
             id = "chilena_tradicional",

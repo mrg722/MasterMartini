@@ -15,3 +15,8 @@
 
 # Logs
 *.log
+
+# Claves de firma: nunca deben subirse al repositorio
+*.jks
+*.keystore
+keystore.properties

@@ -38,6 +38,14 @@ android {
     buildFeatures {
         compose = true
     }
+
+    testOptions {
+        unitTests {
+            // Las clases de Android, como Log, no existen en las pruebas de JVM:
+            // dejo que devuelvan valores por omisión en vez de lanzar un error.
+            isReturnDefaultValues = true
+        }
+    }
 }
 
 dependencies {
@@ -59,7 +67,17 @@ dependencies {
     implementation(libs.retrofit.converter.gson)
     implementation(libs.kotlinx.coroutines.android)
 
+    // Kotest para la lógica de ViewModels y repositorios.
+    testImplementation(libs.kotest.runner.junit5)
+    testImplementation(libs.kotest.assertions.core)
+    // JUnit 5 como plataforma de ejecución.
+    testImplementation(libs.junit.jupiter)
+    // MockK para simular dependencias y corrutinas de prueba para el código asíncrono.
+    testImplementation(libs.mockk)
+    testImplementation(libs.kotlinx.coroutines.test)
+    // Mantengo las pruebas JUnit 4 que ya existían corriendo sobre la misma plataforma.
     testImplementation(libs.junit)
+    testRuntimeOnly(libs.junit.vintage.engine)
 
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.junit)
@@ -68,4 +86,9 @@ dependencies {
 
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
+}
+
+// Necesario para que Kotest y JUnit 5 se ejecuten.
+tasks.withType<Test>().configureEach {
+    useJUnitPlatform()
 }
