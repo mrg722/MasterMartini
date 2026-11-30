@@ -9,15 +9,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import cl.duoc.mastermartini.data.local.PreferenciasUsuario
-import cl.duoc.mastermartini.data.model.buscarCurso
+import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.duoc.mastermartini.ui.components.SeccionPrincipal
 import cl.duoc.mastermartini.ui.screens.ajustes.AjustesScreen
 import cl.duoc.mastermartini.ui.screens.auth.RegisterScreen
@@ -26,34 +22,35 @@ import cl.duoc.mastermartini.ui.screens.cursos.CursosScreen
 import cl.duoc.mastermartini.ui.screens.cursos.DetalleCursoScreen
 import cl.duoc.mastermartini.ui.screens.detalle.DetalleRecetaScreen
 import cl.duoc.mastermartini.ui.screens.detalle.PreparacionScreen
-import cl.duoc.mastermartini.ui.screens.detalle.buscarReceta
-import cl.duoc.mastermartini.ui.screens.detalle.buscarVideoPorId
-import cl.duoc.mastermartini.ui.screens.detalle.recetasDisponibles
 import cl.duoc.mastermartini.ui.screens.inicio.SplashScreen
 import cl.duoc.mastermartini.ui.screens.intereses.InterestsScreen
 import cl.duoc.mastermartini.ui.screens.perfil.EditarPerfil
 import cl.duoc.mastermartini.ui.screens.perfil.PerfilScreen
 import cl.duoc.mastermartini.ui.screens.video.ReproductorVideoScreen
-import kotlinx.coroutines.launch
+import cl.duoc.mastermartini.viewmodel.AppViewModel
+import cl.duoc.mastermartini.viewmodel.DetalleCursoViewModel
+import cl.duoc.mastermartini.viewmodel.DetalleRecetaViewModel
+import cl.duoc.mastermartini.viewmodel.PreparacionViewModel
+import cl.duoc.mastermartini.viewmodel.ReproductorVideoViewModel
 
 /**
- * Grafo de navegación de la aplicación.
+ * Conecto las pantallas entre sí y nada más.
+ *
+ * No leo ni escribo datos: el estado de sesión me lo da [AppViewModel] y cada
+ * destino que necesita un dato de la ruta se lo pide a su propio ViewModel.
  *
  * La pantalla de inicio nunca salta sola al catálogo: siempre hay que pulsar
  * "Comenzar". Lo único que cambia según el estado guardado es el destino de ese
  * botón (catálogo si la sesión sigue abierta, registro si no).
  */
 @Composable
-fun MartiniNavGraph(navController: NavHostController = rememberNavController()) {
-    val contexto = LocalContext.current
-    val preferencias = remember(contexto) { PreferenciasUsuario(contexto.applicationContext) }
-    val alcance = rememberCoroutineScope()
+fun MartiniNavGraph(
+    navController: NavHostController = rememberNavController(),
+    modeloApp: AppViewModel = viewModel()
+) {
+    val estadoApp by modeloApp.estado.collectAsState()
 
-    val sesionActiva by preferencias.sesionActiva.collectAsState(initial = false)
-    val registroCompleto by preferencias.registroCompleto.collectAsState(initial = false)
-    val favoritas by preferencias.recetasFavoritas.collectAsState(initial = emptySet())
-
-    /** Lleva a una de las secciones principales sin apilar pantallas repetidas. */
+    /** Llevo a una de las secciones principales sin apilar pantallas repetidas. */
     fun navegarASeccion(seccion: SeccionPrincipal) {
         val destino = when (seccion) {
             SeccionPrincipal.RECETAS -> MartiniRoutes.CATALOG
@@ -67,7 +64,7 @@ fun MartiniNavGraph(navController: NavHostController = rememberNavController()) 
         }
     }
 
-    /** Vuelve al inicio dejando la pila limpia (tras cerrar sesión o eliminar la cuenta). */
+    /** Vuelvo al inicio dejando la pila limpia (tras cerrar sesión o eliminar la cuenta). */
     fun volverAlInicio() {
         navController.navigate(MartiniRoutes.SPLASH) {
             popUpTo(navController.graph.startDestinationId) { inclusive = true }
@@ -97,9 +94,9 @@ fun MartiniNavGraph(navController: NavHostController = rememberNavController()) 
     ) {
         composable(MartiniRoutes.SPLASH) {
             SplashScreen(
-                sesionIniciada = sesionActiva && registroCompleto,
+                sesionIniciada = estadoApp.puedeEntrarDirecto,
                 onComenzar = {
-                    val destino = if (sesionActiva && registroCompleto) {
+                    val destino = if (estadoApp.puedeEntrarDirecto) {
                         MartiniRoutes.CATALOG
                     } else {
                         MartiniRoutes.REGISTER
@@ -119,7 +116,7 @@ fun MartiniNavGraph(navController: NavHostController = rememberNavController()) 
                     }
                 },
                 onIniciarSesion = {
-                    alcance.launch { preferencias.iniciarSesion() }
+                    modeloApp.iniciarSesion()
                     navController.navigate(MartiniRoutes.CATALOG) {
                         popUpTo(MartiniRoutes.REGISTER) { inclusive = true }
                     }
@@ -151,10 +148,12 @@ fun MartiniNavGraph(navController: NavHostController = rememberNavController()) 
             )
         }
 
-        composable(MartiniRoutes.DETALLE_CURSO) { entrada ->
-            val curso = buscarCurso(entrada.arguments?.getString("cursoId"))
+        composable(MartiniRoutes.DETALLE_CURSO) {
+            val modelo: DetalleCursoViewModel = viewModel()
+            val estado by modelo.estado.collectAsState()
+            val curso = estado.curso
             if (curso == null) {
-                // Salir del destino inválido como efecto, no durante la composición.
+                // Salgo del destino inválido como efecto, no durante la composición.
                 LaunchedEffect(Unit) { navController.popBackStack() }
             } else {
                 DetalleCursoScreen(
@@ -194,20 +193,19 @@ fun MartiniNavGraph(navController: NavHostController = rememberNavController()) 
             )
         }
 
-        composable(MartiniRoutes.DETALLE) { entrada ->
-            val receta = buscarReceta(entrada.arguments?.getString("recetaId"))
+        composable(MartiniRoutes.DETALLE) {
+            val modelo: DetalleRecetaViewModel = viewModel()
+            val estado by modelo.estado.collectAsState()
+            val receta = estado.receta
             if (receta == null) {
-                // Salir del destino inválido como efecto, no durante la composición.
                 LaunchedEffect(Unit) { navController.popBackStack() }
             } else {
                 DetalleRecetaScreen(
                     receta = receta,
-                    esFavorita = favoritas.contains(receta.id),
+                    esFavorita = estado.esFavorita,
                     alVolver = { navController.popBackStack() },
                     alPreparar = { navController.navigate(MartiniRoutes.preparacion(receta.id)) },
-                    alAlternarFavorita = {
-                        alcance.launch { preferencias.alternarFavorita(receta.id) }
-                    },
+                    alAlternarFavorita = modelo::alternarFavorita,
                     alReproducirVideo = { video ->
                         navController.navigate(MartiniRoutes.video(video.youtubeId))
                     }
@@ -215,15 +213,17 @@ fun MartiniNavGraph(navController: NavHostController = rememberNavController()) 
             }
         }
 
-        composable(MartiniRoutes.PREPARACION) { entrada ->
-            val receta = buscarReceta(entrada.arguments?.getString("recetaId"))
-            if (receta == null) {
-                // Salir del destino inválido como efecto, no durante la composición.
+        composable(MartiniRoutes.PREPARACION) {
+            val modelo: PreparacionViewModel = viewModel()
+            val estado by modelo.estado.collectAsState()
+            if (estado.receta == null) {
                 LaunchedEffect(Unit) { navController.popBackStack() }
             } else {
                 PreparacionScreen(
-                    receta = receta,
+                    estado = estado,
                     alVolver = { navController.popBackStack() },
+                    alPasoSiguiente = modelo::pasoSiguiente,
+                    alPasoAnterior = modelo::pasoAnterior,
                     alReproducirVideo = { video ->
                         navController.navigate(MartiniRoutes.video(video.youtubeId))
                     }
@@ -231,28 +231,19 @@ fun MartiniNavGraph(navController: NavHostController = rememberNavController()) 
             }
         }
 
-        composable(MartiniRoutes.VIDEO) { entrada ->
-            val videoId = entrada.arguments?.getString("videoId")
-            val video = buscarVideoPorId(videoId)
+        composable(MartiniRoutes.VIDEO) {
+            val modelo: ReproductorVideoViewModel = viewModel()
+            val estado by modelo.estado.collectAsState()
+            val video = estado.video
             if (video == null) {
-                // Salir del destino inválido como efecto, no durante la composición.
                 LaunchedEffect(Unit) { navController.popBackStack() }
             } else {
-                val receta = recetaDelVideo(videoId)
                 ReproductorVideoScreen(
                     video = video,
-                    contextoReceta = receta,
+                    contextoReceta = estado.tituloReceta,
                     alVolver = { navController.popBackStack() }
                 )
             }
         }
     }
-}
-
-/** Título de la receta a la que pertenece un video, para mostrarlo en el reproductor. */
-private fun recetaDelVideo(videoId: String?): String? {
-    if (videoId.isNullOrBlank()) return null
-    return recetasDisponibles.firstOrNull { receta ->
-        receta.video?.youtubeId == videoId || receta.videoComplementario?.youtubeId == videoId
-    }?.titulo
 }

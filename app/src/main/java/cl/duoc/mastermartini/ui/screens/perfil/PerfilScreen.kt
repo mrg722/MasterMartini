@@ -24,24 +24,24 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import cl.duoc.mastermartini.data.local.PreferenciasUsuario
-import cl.duoc.mastermartini.data.model.PerfilUsuario
+import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.duoc.mastermartini.ui.components.MartiniFilaAjuste
 import cl.duoc.mastermartini.ui.components.MartiniGrupoAjustes
 import cl.duoc.mastermartini.ui.components.MartiniBottomBar
 import cl.duoc.mastermartini.ui.components.MartiniTituloSeccion
 import cl.duoc.mastermartini.ui.components.MartiniTopBar
 import cl.duoc.mastermartini.ui.components.SeccionPrincipal
+import cl.duoc.mastermartini.viewmodel.PerfilViewModel
 
 /**
- * Perfil de la persona: datos de la cuenta, resumen de actividad y accesos a
+ * Muestro el perfil: datos de la cuenta, resumen de actividad y accesos a
  * editar el perfil, revisar intereses y abrir los ajustes.
+ *
+ * Todo lo que enseño me lo entrega [PerfilViewModel]; yo no leo el almacenamiento.
  */
 @Composable
 fun PerfilScreen(
@@ -49,13 +49,11 @@ fun PerfilScreen(
     alAbrirAjustes: () -> Unit,
     alAbrirFavoritas: () -> Unit,
     alAbrirIntereses: () -> Unit,
-    alNavegar: (SeccionPrincipal) -> Unit
+    alNavegar: (SeccionPrincipal) -> Unit,
+    modelo: PerfilViewModel = viewModel()
 ) {
-    val contexto = LocalContext.current
-    val preferencias = remember(contexto) { PreferenciasUsuario(contexto.applicationContext) }
-    val perfil by preferencias.perfilUsuario.collectAsState(initial = PerfilUsuario())
-    val intereses by preferencias.interesesUsuario.collectAsState(initial = emptySet())
-    val favoritas by preferencias.recetasFavoritas.collectAsState(initial = emptySet())
+    val estado by modelo.estado.collectAsState()
+    val perfil = estado.perfil
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -116,8 +114,8 @@ fun PerfilScreen(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceEvenly
                         ) {
-                            DatoResumen(valor = favoritas.size.toString(), etiqueta = "Guardadas")
-                            DatoResumen(valor = intereses.size.toString(), etiqueta = "Intereses")
+                            DatoResumen(valor = estado.totalFavoritas.toString(), etiqueta = "Guardadas")
+                            DatoResumen(valor = estado.totalIntereses.toString(), etiqueta = "Intereses")
                         }
                     }
                 }
@@ -133,22 +131,20 @@ fun PerfilScreen(
                     )
                     MartiniFilaAjuste(
                         titulo = "Mis recetas guardadas",
-                        descripcion = if (favoritas.isEmpty()) {
+                        descripcion = if (estado.totalFavoritas == 0) {
                             "Aún no guardas recetas"
                         } else {
-                            "${favoritas.size} recetas en favoritas"
+                            "${estado.totalFavoritas} recetas en favoritas"
                         },
                         icono = Icons.Filled.Favorite,
                         alPulsar = alAbrirFavoritas
                     )
                     MartiniFilaAjuste(
                         titulo = "Mis intereses",
-                        descripcion = if (intereses.isEmpty()) {
+                        descripcion = if (estado.totalIntereses == 0) {
                             "Elige los temas que te interesan"
                         } else {
-                            intereses.sorted().joinToString(" · ") { interes ->
-                                interes.replace('_', ' ').replaceFirstChar(Char::uppercase)
-                            }
+                            estado.interesesLegibles
                         },
                         icono = Icons.Filled.Category,
                         alPulsar = alAbrirIntereses

@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import cl.duoc.mastermartini.data.model.Receta
 import cl.duoc.mastermartini.data.model.VideoReceta
 import cl.duoc.mastermartini.ui.components.MartiniEtiqueta
 import cl.duoc.mastermartini.ui.components.MartiniPrimaryButton
@@ -36,11 +37,12 @@ import cl.duoc.mastermartini.ui.components.MartiniTituloSeccion
 import cl.duoc.mastermartini.ui.components.MartiniTopBar
 
 /**
- * Ficha de una receta: video, datos, ingredientes y acceso a la preparación.
+ * Muestro la ficha de una receta: video, datos, ingredientes y el acceso a la
+ * preparación. Recibo la receta ya resuelta y solo la dibujo.
  */
 @Composable
 fun DetalleRecetaScreen(
-    receta: RecetaContenido,
+    receta: Receta,
     esFavorita: Boolean,
     alVolver: () -> Unit,
     alPreparar: () -> Unit,

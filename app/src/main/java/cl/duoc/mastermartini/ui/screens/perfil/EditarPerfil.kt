@@ -2,16 +2,14 @@ package cl.duoc.mastermartini.ui.screens.perfil
 
 import android.Manifest
 import android.content.pm.PackageManager
-import android.net.Uri
-import android.os.Environment
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -20,9 +18,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.PhotoLibrary
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -33,8 +31,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -44,46 +40,45 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.duoc.mastermartini.ui.components.EstadoFormulario
 import cl.duoc.mastermartini.ui.components.MartiniPrimaryButton
 import cl.duoc.mastermartini.ui.components.MartiniTextField
-import cl.duoc.mastermartini.viewmodel.PerfilViewModel
-import androidx.core.content.FileProvider
-import java.io.File
+import cl.duoc.mastermartini.viewmodel.EditarPerfilViewModel
 
+/**
+ * Formulario para editar el perfil.
+ *
+ * Me encargo de lo que sí es trabajo de la interfaz: pedir el permiso de cámara,
+ * lanzar la cámara o la galería y recibir el resultado de Android. Preparar el
+ * archivo y copiar la imagen es trabajo del ViewModel y su repositorio.
+ */
 @Composable
-fun EditarPerfil(alVolver: () -> Unit, modelo: PerfilViewModel = viewModel()) {
+fun EditarPerfil(alVolver: () -> Unit, modelo: EditarPerfilViewModel = viewModel()) {
     val estado by modelo.estado.collectAsState()
     val contexto = LocalContext.current
-    val archivoPendiente = remember { mutableStateOf<File?>(null) }
+
     val lanzadorGaleria = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         uri?.let(modelo::guardarFotoSeleccionada)
     }
+
     val lanzadorCamara = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { capturada ->
-        val archivo = archivoPendiente.value
-        if (capturada && archivo != null) {
-            val uri = FileProvider.getUriForFile(contexto, "${contexto.packageName}.fileprovider", archivo)
-            modelo.guardarFotoCapturada(uri)
-        } else {
-            archivo?.delete()
-        }
-        archivoPendiente.value = null
+        modelo.confirmarCaptura(capturada)
     }
+
     fun abrirCamara() {
-        val directorio = contexto.getExternalFilesDir(Environment.DIRECTORY_PICTURES)
-        if (directorio == null || (!directorio.exists() && !directorio.mkdirs())) {
-            modelo.informarError("No se pudo preparar la cámara.")
-            return
-        }
-        val archivo = File(directorio, "perfil_${System.currentTimeMillis()}.jpg")
-        archivoPendiente.value = archivo
-        val uri = FileProvider.getUriForFile(contexto, "${contexto.packageName}.fileprovider", archivo)
-        lanzadorCamara.launch(uri)
+        val destino = modelo.prepararCaptura() ?: return
+        lanzadorCamara.launch(destino)
     }
+
     val solicitarCamara = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { concedido ->
         if (concedido) abrirCamara()
         else modelo.informarError("Se necesita permiso para usar la cámara.")
     }
+
     Column(
-        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()
-            .verticalScroll(rememberScrollState()).padding(20.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .imePadding()
+            .verticalScroll(rememberScrollState())
+            .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -106,8 +101,11 @@ fun EditarPerfil(alVolver: () -> Unit, modelo: PerfilViewModel = viewModel()) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedButton(
                     onClick = {
-                        if (contexto.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) abrirCamara()
-                        else solicitarCamara.launch(Manifest.permission.CAMERA)
+                        if (contexto.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                            abrirCamara()
+                        } else {
+                            solicitarCamara.launch(Manifest.permission.CAMERA)
+                        }
                     },
                     enabled = !estado.guardando,
                     modifier = Modifier.weight(1f)

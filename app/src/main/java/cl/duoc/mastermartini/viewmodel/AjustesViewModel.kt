@@ -3,7 +3,7 @@ package cl.duoc.mastermartini.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import cl.duoc.mastermartini.data.local.PreferenciasUsuario
+import cl.duoc.mastermartini.data.repository.UsuarioRepository
 import cl.duoc.mastermartini.data.model.PerfilUsuario
 import cl.duoc.mastermartini.data.model.TemaApp
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,7 +35,7 @@ data class EstadoAjustes(
 
 class AjustesViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
 
-    private val preferencias = PreferenciasUsuario(aplicacion)
+    private val usuarios = UsuarioRepository(aplicacion)
 
     private val estadoMutable = MutableStateFlow(EstadoAjustes())
     val estado: StateFlow<EstadoAjustes> = estadoMutable.asStateFlow()
@@ -43,11 +43,11 @@ class AjustesViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
     init {
         viewModelScope.launch {
             combine(
-                preferencias.temaApp,
-                preferencias.notificacionesActivas,
-                preferencias.perfilUsuario,
-                preferencias.existeCuenta,
-                preferencias.sesionActiva
+                usuarios.tema,
+                usuarios.notificacionesActivas,
+                usuarios.perfil,
+                usuarios.existeCuenta,
+                usuarios.sesionActiva
             ) { tema, notificaciones, perfil, existeCuenta, sesionActiva ->
                 Quintupla(tema, notificaciones, perfil, existeCuenta, sesionActiva)
             }.collect { datos ->
@@ -76,7 +76,7 @@ class AjustesViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
         if (tema == estadoMutable.value.tema) return
         viewModelScope.launch {
             try {
-                preferencias.guardarTema(tema)
+                usuarios.guardarTema(tema)
                 estadoMutable.update { it.copy(mensaje = "Apariencia: ${tema.etiqueta.lowercase()}", error = null) }
             } catch (_: IOException) {
                 estadoMutable.update { it.copy(error = "No se pudo guardar la apariencia. Intenta nuevamente.") }
@@ -87,7 +87,7 @@ class AjustesViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
     fun cambiarNotificaciones(activas: Boolean) {
         viewModelScope.launch {
             try {
-                preferencias.guardarNotificaciones(activas)
+                usuarios.guardarNotificaciones(activas)
                 estadoMutable.update {
                     it.copy(
                         mensaje = if (activas) "Notificaciones activadas" else "Notificaciones desactivadas",
@@ -105,7 +105,7 @@ class AjustesViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
         estadoMutable.update { it.copy(procesando = true, error = null, mensaje = null) }
         viewModelScope.launch {
             try {
-                preferencias.cerrarSesion()
+                usuarios.cerrarSesion()
                 estadoMutable.update { it.copy(procesando = false, sesionCerrada = true) }
             } catch (_: IOException) {
                 estadoMutable.update { it.copy(procesando = false, error = "No se pudo cerrar la sesión. Intenta nuevamente.") }
@@ -118,7 +118,7 @@ class AjustesViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
         estadoMutable.update { it.copy(procesando = true, error = null, mensaje = null) }
         viewModelScope.launch {
             try {
-                preferencias.eliminarCuenta()
+                usuarios.eliminarCuenta()
                 estadoMutable.update { it.copy(procesando = false, cuentaEliminada = true) }
             } catch (_: IOException) {
                 estadoMutable.update { it.copy(procesando = false, error = "No se pudo eliminar la cuenta. Intenta nuevamente.") }
