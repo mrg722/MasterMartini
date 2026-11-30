@@ -3,6 +3,7 @@ package cl.duoc.mastermartini.data.remote
 import cl.duoc.mastermartini.data.model.Receta
 import retrofit2.http.GET
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 /**
  * Declaro los endpoints del servicio de recetas que consume la aplicación.
@@ -11,9 +12,14 @@ import retrofit2.http.Path
  */
 interface ApiService {
 
-    /** Pido el recetario completo. */
+    /**
+     * Pido el recetario.
+     *
+     * Si mando `buscar`, el servicio filtra por título, descripción o
+     * ingrediente y me devuelve solo lo que calza; si no, me manda todo.
+     */
     @GET("api/recetas")
-    suspend fun obtenerRecetas(): List<Receta>
+    suspend fun obtenerRecetas(@Query("buscar") buscar: String? = null): List<Receta>
 
     /** Pido una receta puntual por su identificador. */
     @GET("api/recetas/{id}")

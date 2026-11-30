@@ -21,7 +21,8 @@ Este manual recorre la aplicación en el mismo orden en que la vas a usar: desde
 11. [Editar el perfil y la foto](#11-editar-el-perfil-y-la-foto)
 12. [Ajustes](#12-ajustes)
 13. [De dónde salen las recetas](#13-de-dónde-salen-las-recetas)
-14. [Limitaciones de esta versión](#14-limitaciones-de-esta-versión)
+14. [Consultar un producto](#14-consultar-un-producto)
+15. [Limitaciones de esta versión](#15-limitaciones-de-esta-versión)
 
 ---
 
@@ -302,7 +303,25 @@ Cuando el servicio no está disponible, la aplicación usa la copia de recetas q
 
 ---
 
-## 14. Limitaciones de esta versión
+## 14. Consultar un producto
+
+En la esquina superior derecha del catálogo hay un botón con un ícono de código de barras. Al tocarlo se abre la pantalla **Consultar un producto**, pensada para revisar qué trae un envase antes de usarlo al cocinar.
+
+1. Escribe el código de barras del producto. El campo solo acepta dígitos.
+2. El botón **Buscar producto** se habilita cuando el código tiene al menos ocho dígitos.
+3. Tócalo y espera la respuesta.
+
+La ficha muestra el nombre, la marca, el contenido, el código, la nota nutricional y la lista de ingredientes.
+
+![Ficha de un producto consultado por su código de barras](capturas/22-consultar-producto.png)
+
+Los datos vienen de Open Food Facts, una base de datos pública y colaborativa de alimentos, y la aplicación lo indica al pie de la ficha. Como es colaborativa, hay productos que no están registrados o a los que les faltan campos: en esos casos la aplicación lo dice en vez de mostrar un espacio en blanco.
+
+Esta consulta necesita conexión a internet.
+
+---
+
+## 15. Limitaciones de esta versión
 
 Para que no haya sorpresas, estas son las cosas que la aplicación **no** hace en esta versión:
 

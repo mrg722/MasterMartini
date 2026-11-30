@@ -61,7 +61,18 @@ pantalla de intereses.
 
 - `data/local/PreferenciasUsuario` guarda cuenta, perfil, intereses, favoritas y ajustes en
   Preferences DataStore.
-- `data/remote/ApiService` declara los endpoints y `RetrofitInstance` arma los clientes.
+- `data/remote/ApiService` declara los endpoints del recetario y `ProductosApiService` los de la
+  consulta de productos. `RetrofitInstance` arma un cliente para cada uno.
+
+La aplicación consume dos servicios distintos, a propósito:
+
+| Servicio | Qué entrega | Quién lo mantiene |
+|---|---|---|
+| El microservicio de `servidor/` | El recetario | El propio proyecto |
+| Open Food Facts | La ficha de un producto por su código de barras | Un tercero |
+
+El de productos lleva su propio cliente de OkHttp, con más tiempo de espera porque sale a internet
+y con una cabecera `User-Agent` que identifica a la aplicación, porque ese servicio la exige.
 
 ### Repositorios — `data/repository/`
 
@@ -76,6 +87,7 @@ Son el único lugar que sabe de dónde vienen los datos.
 | `InteresesRepository` | El catálogo de intereses del onboarding |
 | `UsuarioRepository` | Cuenta, sesión, perfil, intereses elegidos, favoritas y ajustes |
 | `FotoPerfilRepository` | Los archivos de la foto de perfil |
+| `ProductosRepository` | La ficha de un producto, traducida del servicio público al modelo propio |
 
 ### ViewModels — `viewmodel/`
 
@@ -96,6 +108,7 @@ ruta lo leen con `SavedStateHandle`, que Navigation Compose rellena solo.
 | `PerfilViewModel` | Resumen del perfil |
 | `EditarPerfilViewModel` | Edición del perfil y la foto |
 | `AjustesViewModel` | Apariencia, notificaciones y cuenta |
+| `ProductoViewModel` | Consulta de un producto por su código de barras |
 
 ### Interfaz — `ui/`
 
