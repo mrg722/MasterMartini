@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Brightness6
+import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Info
@@ -57,6 +58,7 @@ fun AjustesScreen(
     alVolver: () -> Unit,
     alEditarPerfil: () -> Unit,
     alCrearCuenta: () -> Unit,
+    alProbarApi: () -> Unit,
     alSalirDeLaSesion: () -> Unit,
     alNavegar: (SeccionPrincipal) -> Unit,
     modelo: AjustesViewModel = viewModel()
@@ -189,6 +191,13 @@ fun AjustesScreen(
                         descripcion = "Contenido de canales de YouTube; la app solo enlaza y no " +
                             "almacena los videos",
                         icono = Icons.Filled.PlayCircle
+                    )
+                    // Dejo aquí la prueba de conexión: es una herramienta técnica, no contenido de la app.
+                    MartiniFilaAjuste(
+                        titulo = "Probar conexión REST",
+                        descripcion = "Comprueba que la app puede consumir una API externa",
+                        icono = Icons.Filled.CloudDone,
+                        alPulsar = alProbarApi
                     )
                 }
             }
