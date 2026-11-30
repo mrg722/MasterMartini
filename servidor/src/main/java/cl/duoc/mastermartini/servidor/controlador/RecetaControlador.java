@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 // Atiendo las peticiones REST de la app Android y respondo en JSON.
@@ -22,10 +23,11 @@ public class RecetaControlador {
         this.repositorio = repositorio;
     }
 
-    // Respondo con la lista completa de recetas.
+    // Respondo con las recetas. Si llega el parámetro "buscar", filtro aquí en el
+    // servidor en vez de mandar el recetario completo y que la app lo recorra.
     @GetMapping("/recetas")
-    public List<Receta> listarRecetas() {
-        return repositorio.listarTodas();
+    public List<Receta> listarRecetas(@RequestParam(required = false) String buscar) {
+        return repositorio.buscar(buscar);
     }
 
     // Respondo con una receta puntual, o con 404 si no la encuentro.

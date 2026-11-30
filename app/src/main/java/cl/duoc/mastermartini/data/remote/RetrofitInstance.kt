@@ -30,6 +30,9 @@ object RetrofitInstance {
     /** Dirección de Open Food Facts, la base pública de productos que consulto. */
     const val URL_PRODUCTOS = "https://world.openfoodfacts.org/"
 
+    /** Dirección de TheMealDB, el recetario internacional que consulto. */
+    const val URL_RECETAS_MUNDO = "https://www.themealdb.com/"
+
     private val cliente: OkHttpClient by lazy {
         OkHttpClient.Builder()
             .connectTimeout(3, TimeUnit.SECONDS)
@@ -65,6 +68,16 @@ object RetrofitInstance {
             .addConverterFactory(GsonConverterFactory.create())
             .build()
             .create(ProductosApiService::class.java)
+    }
+
+    /** Entrego el servicio que busca en el recetario internacional. */
+    val recetasDelMundo: RecetasMundoApiService by lazy {
+        Retrofit.Builder()
+            .baseUrl(URL_RECETAS_MUNDO)
+            .client(clienteProductos)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+            .create(RecetasMundoApiService::class.java)
     }
 
     /** Entrego un servicio por cada dirección conocida, para poder probarlas en orden. */

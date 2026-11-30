@@ -26,7 +26,7 @@ import cl.duoc.mastermartini.ui.screens.inicio.SplashScreen
 import cl.duoc.mastermartini.ui.screens.intereses.InterestsScreen
 import cl.duoc.mastermartini.ui.screens.perfil.EditarPerfil
 import cl.duoc.mastermartini.ui.screens.perfil.PerfilScreen
-import cl.duoc.mastermartini.ui.screens.productos.ProductoScreen
+import cl.duoc.mastermartini.ui.screens.buscador.BuscadorScreen
 import cl.duoc.mastermartini.ui.screens.video.ReproductorVideoScreen
 import cl.duoc.mastermartini.viewmodel.AppViewModel
 import cl.duoc.mastermartini.viewmodel.DetalleCursoViewModel
@@ -138,13 +138,16 @@ fun MartiniNavGraph(
         composable(MartiniRoutes.CATALOG) {
             CatalogScreen(
                 alAbrirReceta = { recetaId -> navController.navigate(MartiniRoutes.detalle(recetaId)) },
-                alConsultarProducto = { navController.navigate(MartiniRoutes.PRODUCTO) },
+                alBuscar = { navController.navigate(MartiniRoutes.BUSCADOR) },
                 alNavegar = { seccion -> navegarASeccion(seccion) }
             )
         }
 
-        composable(MartiniRoutes.PRODUCTO) {
-            ProductoScreen(alVolver = { navController.popBackStack() })
+        composable(MartiniRoutes.BUSCADOR) {
+            BuscadorScreen(
+                alVolver = { navController.popBackStack() },
+                alAbrirReceta = { recetaId -> navController.navigate(MartiniRoutes.detalle(recetaId)) }
+            )
         }
 
         composable(MartiniRoutes.CURSOS) {

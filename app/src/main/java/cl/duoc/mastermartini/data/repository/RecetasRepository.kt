@@ -48,6 +48,23 @@ class RecetasRepository(
         return false
     }
 
+    /**
+     * Le pido al servicio que busque él mismo y me devuelva solo lo que calza.
+     *
+     * Si ninguna dirección responde, hago la búsqueda sobre el recetario que
+     * tengo cargado, para que el buscador funcione igual sin servidor.
+     */
+    suspend fun buscar(texto: String): List<Receta> {
+        servicios.forEach { servicio ->
+            try {
+                return servicio.obtenerRecetas(texto.trim())
+            } catch (error: Exception) {
+                Log.w(ETIQUETA, "No respondió una dirección del servicio: ${error.javaClass.simpleName} ${error.message}")
+            }
+        }
+        return almacen.recetas.filter { it.coincideCon(texto.trim()) }
+    }
+
     /** Busco una receta por su identificador; devuelvo `null` si no existe. */
     fun buscarReceta(recetaId: String?): Receta? =
         almacen.recetas.firstOrNull { it.id == recetaId }

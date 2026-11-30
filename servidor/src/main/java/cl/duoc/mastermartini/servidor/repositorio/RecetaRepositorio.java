@@ -3,7 +3,9 @@ package cl.duoc.mastermartini.servidor.repositorio;
 import cl.duoc.mastermartini.servidor.modelo.PasoPreparacion;
 import cl.duoc.mastermartini.servidor.modelo.Receta;
 import cl.duoc.mastermartini.servidor.modelo.VideoReceta;
+import java.text.Normalizer;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
@@ -110,6 +112,36 @@ public class RecetaRepositorio {
     // Busco una receta por su identificador y la devuelvo solo si existe.
     public Optional<Receta> buscarPorId(String id) {
         return recetas.stream().filter(receta -> receta.id().equals(id)).findFirst();
+    }
+
+    // Busco por título, descripción o ingrediente, sin distinguir mayúsculas ni tildes.
+    public List<Receta> buscar(String texto) {
+        if (texto == null || texto.isBlank()) {
+            return recetas;
+        }
+        String buscado = normalizar(texto);
+        return recetas.stream()
+                .filter(receta -> coincide(receta, buscado))
+                .toList();
+    }
+
+    // Reviso si el texto aparece en el título, la descripción o algún ingrediente.
+    private boolean coincide(Receta receta, String buscado) {
+        if (normalizar(receta.titulo()).contains(buscado)) {
+            return true;
+        }
+        if (normalizar(receta.descripcion()).contains(buscado)) {
+            return true;
+        }
+        return receta.ingredientes().stream()
+                .anyMatch(ingrediente -> normalizar(ingrediente).contains(buscado));
+    }
+
+    // Paso el texto a minúsculas y le quito las tildes, para que "charquican" encuentre "Charquicán".
+    private String normalizar(String texto) {
+        String sinTildes = Normalizer.normalize(texto, Normalizer.Form.NFD)
+                .replaceAll("\\p{InCombiningDiacriticalMarks}+", "");
+        return sinTildes.toLowerCase(Locale.ROOT).trim();
     }
 
     // Cuento cuántas recetas tengo disponibles.

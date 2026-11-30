@@ -12,7 +12,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material.icons.filled.TravelExplore
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -51,7 +51,7 @@ import cl.duoc.mastermartini.viewmodel.FiltroCatalogo
 @Composable
 fun CatalogScreen(
     alAbrirReceta: (String) -> Unit = {},
-    alConsultarProducto: () -> Unit = {},
+    alBuscar: () -> Unit = {},
     alNavegar: (SeccionPrincipal) -> Unit = {},
     modelo: CatalogoViewModel = viewModel()
 ) {
@@ -72,10 +72,10 @@ fun CatalogScreen(
                     "Hola, $saludo · recetas para hoy"
                 },
                 acciones = {
-                    IconButton(onClick = alConsultarProducto) {
+                    IconButton(onClick = alBuscar) {
                         Icon(
-                            imageVector = Icons.Filled.QrCodeScanner,
-                            contentDescription = "Consultar un producto por su código de barras"
+                            imageVector = Icons.Filled.TravelExplore,
+                            contentDescription = "Buscar recetas del mundo y productos"
                         )
                     }
                 }
