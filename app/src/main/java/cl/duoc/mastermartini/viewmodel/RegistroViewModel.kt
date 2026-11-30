@@ -3,7 +3,7 @@ package cl.duoc.mastermartini.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import cl.duoc.mastermartini.data.local.PreferenciasUsuario
+import cl.duoc.mastermartini.data.repository.UsuarioRepository
 import cl.duoc.mastermartini.data.validation.ValidadorRegistro
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -32,7 +32,7 @@ data class EstadoRegistro(
 
 class RegistroViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
 
-    private val preferencias = PreferenciasUsuario(aplicacion)
+    private val usuarios = UsuarioRepository(aplicacion)
 
     private val estadoMutable = MutableStateFlow(EstadoRegistro())
     val estado: StateFlow<EstadoRegistro> = estadoMutable.asStateFlow()
@@ -110,7 +110,7 @@ class RegistroViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) 
         estadoMutable.update { it.copy(guardando = true) }
         viewModelScope.launch {
             try {
-                preferencias.guardarCuenta(estadoActual.nombre.trim(), estadoActual.correo.trim())
+                usuarios.crearCuenta(estadoActual.nombre.trim(), estadoActual.correo.trim())
                 estadoMutable.update { it.copy(registroExitoso = true, guardando = false, contrasena = "", confirmacion = "") }
             } catch (_: IOException) {
                 estadoMutable.update { it.copy(guardando = false, errorGuardado = "No se pudo guardar la cuenta. Intenta nuevamente.") }

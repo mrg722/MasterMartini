@@ -3,9 +3,9 @@ package cl.duoc.mastermartini.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import cl.duoc.mastermartini.data.local.PreferenciasUsuario
-import cl.duoc.mastermartini.ui.screens.detalle.RecetaContenido
-import cl.duoc.mastermartini.ui.screens.detalle.recetasDisponibles
+import cl.duoc.mastermartini.data.model.Receta
+import cl.duoc.mastermartini.data.repository.RecetasRepository
+import cl.duoc.mastermartini.data.repository.UsuarioRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,72 +21,72 @@ enum class FiltroCatalogo(val etiqueta: String) {
     FAVORITAS("Favoritas")
 }
 
+/**
+ * Estado de la pantalla de catálogo.
+ *
+ * Guardo las recetas ya resueltas por el ViewModel: la pantalla no vuelve a
+ * filtrar ni a buscar nada por su cuenta.
+ */
 data class EstadoCatalogo(
     val busqueda: String = "",
     val filtro: FiltroCatalogo = FiltroCatalogo.TODAS,
+    val recetasVisibles: List<Receta> = emptyList(),
     val favoritas: Set<String> = emptySet(),
     val nombreUsuario: String = "",
+    val totalConVideo: Int = 0,
     val error: String? = null
-) {
-    /**
-     * Recetas que se muestran, aplicando primero el filtro y después la
-     * búsqueda por título o ingredientes.
-     */
-    val recetasVisibles: List<RecetaContenido>
-        get() {
-            val porFiltro = when (filtro) {
-                FiltroCatalogo.TODAS -> recetasDisponibles
-                FiltroCatalogo.CON_VIDEO -> recetasDisponibles.filter { it.video != null }
-                FiltroCatalogo.FAVORITAS -> recetasDisponibles.filter { favoritas.contains(it.id) }
-            }
-            val texto = busqueda.trim()
-            if (texto.isBlank()) return porFiltro
-            return porFiltro.filter { receta ->
-                receta.titulo.contains(texto, ignoreCase = true) ||
-                    receta.descripcion.contains(texto, ignoreCase = true) ||
-                    receta.ingredientes.any { it.contains(texto, ignoreCase = true) }
-            }
-        }
+)
 
-    val totalConVideo: Int
-        get() = recetasDisponibles.count { it.video != null }
-}
-
+/**
+ * Manejo el catálogo de recetas: la búsqueda, los filtros y las favoritas.
+ *
+ * Pido las recetas al repositorio de recetas y las favoritas al repositorio de
+ * usuario. No conozco ninguna pantalla.
+ */
 class CatalogoViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
 
-    private val preferencias = PreferenciasUsuario(aplicacion)
+    private val recetas = RecetasRepository()
+    private val usuarios = UsuarioRepository(aplicacion)
 
-    private val estadoMutable = MutableStateFlow(EstadoCatalogo())
+    private val estadoMutable = MutableStateFlow(
+        EstadoCatalogo(
+            recetasVisibles = recetas.obtenerRecetas(),
+            totalConVideo = recetas.totalConVideo()
+        )
+    )
     val estado: StateFlow<EstadoCatalogo> = estadoMutable.asStateFlow()
 
     init {
+        // Me mantengo al día con las favoritas y el nombre de quien usa la app.
         viewModelScope.launch {
-            combine(
-                preferencias.recetasFavoritas,
-                preferencias.nombreUsuario
-            ) { favoritas, nombre -> favoritas to nombre }
+            combine(usuarios.favoritas, usuarios.nombreUsuario) { favoritas, nombre -> favoritas to nombre }
                 .collect { (favoritas, nombre) ->
                     estadoMutable.update { it.copy(favoritas = favoritas, nombreUsuario = nombre) }
+                    recalcularRecetas()
                 }
         }
     }
 
     fun cambiarBusqueda(valor: String) {
         estadoMutable.update { it.copy(busqueda = valor) }
+        recalcularRecetas()
     }
 
     fun limpiarBusqueda() {
         estadoMutable.update { it.copy(busqueda = "") }
+        recalcularRecetas()
     }
 
     fun cambiarFiltro(filtro: FiltroCatalogo) {
         estadoMutable.update { it.copy(filtro = filtro) }
+        recalcularRecetas()
     }
 
+    /** Agrego o quito la receta de favoritas a través del repositorio. */
     fun alternarFavorita(recetaId: String) {
         viewModelScope.launch {
             try {
-                preferencias.alternarFavorita(recetaId)
+                usuarios.alternarFavorita(recetaId)
             } catch (_: IOException) {
                 estadoMutable.update { it.copy(error = "No se pudo guardar la receta en favoritas.") }
             }
@@ -95,5 +95,22 @@ class CatalogoViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) 
 
     fun consumirError() {
         estadoMutable.update { it.copy(error = null) }
+    }
+
+    /**
+     * Aplico primero el filtro y después la búsqueda, y dejo el resultado en el
+     * estado para que la pantalla solo tenga que dibujarlo.
+     */
+    private fun recalcularRecetas() {
+        estadoMutable.update { actual ->
+            val porFiltro = when (actual.filtro) {
+                FiltroCatalogo.TODAS -> recetas.obtenerRecetas()
+                FiltroCatalogo.CON_VIDEO -> recetas.obtenerRecetas().filter { it.tieneVideo }
+                FiltroCatalogo.FAVORITAS -> recetas.obtenerRecetas().filter { actual.favoritas.contains(it.id) }
+            }
+            val texto = actual.busqueda.trim()
+            val visibles = if (texto.isBlank()) porFiltro else porFiltro.filter { it.coincideCon(texto) }
+            actual.copy(recetasVisibles = visibles)
+        }
     }
 }

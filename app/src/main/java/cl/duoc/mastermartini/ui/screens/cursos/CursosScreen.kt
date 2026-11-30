@@ -11,25 +11,33 @@ import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import cl.duoc.mastermartini.data.model.cursosDisponibles
+import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.duoc.mastermartini.ui.components.MartiniBottomBar
 import cl.duoc.mastermartini.ui.components.MartiniEstadoVacio
 import cl.duoc.mastermartini.ui.components.MartiniTarjetaCurso
 import cl.duoc.mastermartini.ui.components.MartiniTituloSeccion
 import cl.duoc.mastermartini.ui.components.MartiniTopBar
 import cl.duoc.mastermartini.ui.components.SeccionPrincipal
+import cl.duoc.mastermartini.viewmodel.CursosViewModel
 
 /**
- * Listado de cursos. Cada curso agrupa clases que se apoyan en los videos ya
- * verificados del recetario, de modo que no haya enlaces sin respaldo.
+ * Muestro el listado de cursos. Cada curso agrupa clases que se apoyan en los
+ * videos ya verificados del recetario, de modo que no haya enlaces sin respaldo.
+ *
+ * La lista me la entrega [CursosViewModel]; antes la leía directamente de los datos.
  */
 @Composable
 fun CursosScreen(
     alAbrirCurso: (String) -> Unit,
-    alNavegar: (SeccionPrincipal) -> Unit
+    alNavegar: (SeccionPrincipal) -> Unit,
+    modelo: CursosViewModel = viewModel()
 ) {
+    val estado by modelo.estado.collectAsState()
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -56,11 +64,11 @@ fun CursosScreen(
             item {
                 MartiniTituloSeccion(
                     titulo = "Rutas de aprendizaje",
-                    detalle = "${cursosDisponibles.size} cursos disponibles"
+                    detalle = "${estado.totalCursos} cursos disponibles"
                 )
             }
 
-            if (cursosDisponibles.isEmpty()) {
+            if (estado.cursos.isEmpty()) {
                 item {
                     MartiniEstadoVacio(
                         titulo = "Sin cursos por ahora",
@@ -69,7 +77,7 @@ fun CursosScreen(
                     )
                 }
             } else {
-                items(cursosDisponibles, key = { it.id }) { curso ->
+                items(estado.cursos, key = { it.id }) { curso ->
                     MartiniTarjetaCurso(
                         titulo = curso.titulo,
                         descripcion = curso.descripcion,

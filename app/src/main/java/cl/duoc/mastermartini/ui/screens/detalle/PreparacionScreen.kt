@@ -26,10 +26,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,19 +36,24 @@ import cl.duoc.mastermartini.ui.components.MartiniPortada
 import cl.duoc.mastermartini.ui.components.MartiniPrimaryButton
 import cl.duoc.mastermartini.ui.components.MartiniTopBar
 import cl.duoc.mastermartini.ui.components.StepDots
+import cl.duoc.mastermartini.viewmodel.EstadoPreparacion
 
 /**
- * Preparación paso a paso. Mantiene a la vista el video de la receta para
- * poder consultarlo en cualquier momento de la cocción.
+ * Muestro la preparación paso a paso y dejo el video de la receta siempre a la
+ * vista, para poder consultarlo en cualquier momento de la cocción.
+ *
+ * El paso en el que va la persona lo lleva el ViewModel: yo solo dibujo el
+ * estado que me entrega y aviso cuando pulsan Anterior o Siguiente.
  */
 @Composable
 fun PreparacionScreen(
-    receta: RecetaContenido,
+    estado: EstadoPreparacion,
     alVolver: () -> Unit,
+    alPasoSiguiente: () -> Unit,
+    alPasoAnterior: () -> Unit,
     alReproducirVideo: (VideoReceta) -> Unit = {}
 ) {
-    var pasoActual by rememberSaveable(receta.id) { mutableIntStateOf(0) }
-    val totalPasos = receta.pasos.size
+    val receta = estado.receta ?: return
     val video = receta.video
 
     Scaffold(
@@ -60,7 +61,7 @@ fun PreparacionScreen(
         topBar = {
             MartiniTopBar(
                 titulo = receta.titulo,
-                subtitulo = "Paso ${pasoActual + 1} de $totalPasos",
+                subtitulo = "Paso ${estado.pasoActual + 1} de ${estado.totalPasos}",
                 alVolver = alVolver
             )
         }
@@ -72,7 +73,7 @@ fun PreparacionScreen(
                 .padding(horizontal = 20.dp)
         ) {
             LinearProgressIndicator(
-                progress = { (pasoActual + 1).toFloat() / totalPasos },
+                progress = { estado.avance },
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(MaterialTheme.shapes.small)
@@ -81,7 +82,7 @@ fun PreparacionScreen(
 
             Spacer(Modifier.height(14.dp))
 
-            StepDots(totalPasos = totalPasos, pasoActual = pasoActual)
+            StepDots(totalPasos = estado.totalPasos, pasoActual = estado.pasoActual)
 
             Spacer(Modifier.height(20.dp))
 
@@ -115,37 +116,39 @@ fun PreparacionScreen(
             Spacer(Modifier.height(12.dp))
 
             AnimatedContent(
-                targetState = pasoActual,
+                targetState = estado.pasoActual,
                 transitionSpec = {
                     (fadeIn(animationSpec = tween(220))) togetherWith
                         (fadeOut(animationSpec = tween(160)))
                 },
                 label = "cambioDePaso"
             ) { indice ->
-                val pasoMostrado = receta.pasos[indice]
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.large,
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surface
-                    ),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                val pasoMostrado = receta.pasos.getOrNull(indice)
+                if (pasoMostrado != null) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = MaterialTheme.shapes.large,
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surface
+                        ),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                     ) {
-                        Text(
-                            text = pasoMostrado.first,
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = pasoMostrado.second,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        Column(
+                            modifier = Modifier.padding(18.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Text(
+                                text = pasoMostrado.titulo,
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = pasoMostrado.detalle,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
             }
@@ -159,19 +162,17 @@ fun PreparacionScreen(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                if (pasoActual > 0) {
+                if (!estado.esPrimerPaso) {
                     TextButton(
-                        onClick = { pasoActual-- },
+                        onClick = alPasoAnterior,
                         modifier = Modifier.weight(1f)
                     ) {
                         Text("Anterior", fontWeight = FontWeight.SemiBold)
                     }
                 }
                 MartiniPrimaryButton(
-                    text = if (pasoActual == receta.pasos.lastIndex) "Finalizar" else "Siguiente",
-                    onClick = {
-                        if (pasoActual == receta.pasos.lastIndex) alVolver() else pasoActual++
-                    },
+                    text = if (estado.esUltimoPaso) "Finalizar" else "Siguiente",
+                    onClick = { if (estado.esUltimoPaso) alVolver() else alPasoSiguiente() },
                     modifier = Modifier.weight(2f)
                 )
             }

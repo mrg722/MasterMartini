@@ -37,10 +37,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -58,22 +58,39 @@ import cl.duoc.mastermartini.ui.theme.MartiniTeal
 import cl.duoc.mastermartini.ui.theme.MasterMartiniTheme
 import cl.duoc.mastermartini.viewmodel.InteresesViewModel
 
-private fun interesesDisponibles() = listOf(
-    Interest("recetas_saludables", "Recetas saludables", Icons.Filled.RestaurantMenu, MartiniPeach),
-    Interest("cocina_facil", "Cocina fácil", Icons.Filled.Kitchen, MartiniTeal),
-    Interest("alimentacion_salud", "Alimentación para la salud", Icons.Filled.Favorite, MartiniPink),
-    Interest("cocina_internacional", "Cocina internacional", Icons.Filled.Public, MartiniBlue),
-    Interest("postres_saludables", "Postres saludables", Icons.Filled.Cake, MartiniPink),
-    Interest("recetas_rapidas", "Recetas rápidas", Icons.Filled.Timer, MartiniBlue)
-)
+/**
+ * Elijo con qué icono se dibuja cada interés. Es una decisión visual, por eso
+ * vive aquí y no en el modelo.
+ */
+private fun iconoDe(interesId: String): ImageVector = when (interesId) {
+    "recetas_saludables" -> Icons.Filled.RestaurantMenu
+    "cocina_facil" -> Icons.Filled.Kitchen
+    "alimentacion_salud" -> Icons.Filled.Favorite
+    "cocina_internacional" -> Icons.Filled.Public
+    "postres_saludables" -> Icons.Filled.Cake
+    else -> Icons.Filled.Timer
+}
 
+/** Elijo el color de acento de cada interés, también por ser una decisión visual. */
+@Composable
+private fun colorDe(interesId: String): Color = when (interesId) {
+    "recetas_saludables" -> MartiniPeach
+    "cocina_facil" -> MartiniTeal
+    "alimentacion_salud", "postres_saludables" -> MartiniPink
+    else -> MartiniBlue
+}
+
+/**
+ * Muestro los intereses de cocina para que la persona elija los suyos.
+ *
+ * La lista me la entrega [InteresesViewModel]: aquí solo decido cómo se ve cada uno.
+ */
 @Composable
 fun InterestsScreen(
     onContinuar: () -> Unit,
     modelo: InteresesViewModel = viewModel()
 ) {
     val estado by modelo.estado.collectAsState()
-    val intereses = remember { interesesDisponibles() }
 
     LaunchedEffect(estado.guardadoCompleto) {
         if (estado.guardadoCompleto) {
@@ -112,7 +129,7 @@ fun InterestsScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp),
             modifier = Modifier.weight(1f)
         ) {
-            items(intereses) { interes ->
+            items(estado.disponibles) { interes ->
                 InterestCard(
                     interes = interes,
                     seleccionado = interes.id in estado.seleccionados,
@@ -153,6 +170,7 @@ private fun InterestCard(
         animationSpec = tween(durationMillis = 180),
         label = "tamanoIcono"
     )
+    val colorAcento = colorDe(interes.id)
     Card(
         onClick = alSeleccionar,
         modifier = Modifier
@@ -172,13 +190,13 @@ private fun InterestCard(
             Box(
                 modifier = Modifier
                     .size(tamanoIcono)
-                    .background(interes.colorFondo.copy(alpha = 0.18f), CircleShape),
+                    .background(colorAcento.copy(alpha = 0.18f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = interes.icono,
+                    imageVector = iconoDe(interes.id),
                     contentDescription = null,
-                    tint = interes.colorFondo
+                    tint = colorAcento
                 )
             }
             Spacer(modifier = Modifier.height(10.dp))
