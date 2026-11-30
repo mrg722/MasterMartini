@@ -11,8 +11,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 /**
- * Esquinas generosas y consistentes: chips y campos chicos (12dp),
- * tarjetas (20dp) y hojas / contenedores grandes (28dp).
+ * Defino las esquinas redondeadas del tema: chips y campos chicos (12dp),
+ * tarjetas (20dp) y hojas o contenedores grandes (28dp).
  */
 val MartiniShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
@@ -22,6 +22,7 @@ val MartiniShapes = Shapes(
     extraLarge = RoundedCornerShape(28.dp)
 )
 
+/** Armo el esquema claro: fondos crema, verde de marca como primario y cobre como acento. */
 private val coloresClaros = lightColorScheme(
     primary = MartiniGreen,
     onPrimary = Color.White,
@@ -69,6 +70,7 @@ private val coloresClaros = lightColorScheme(
     scrim = Color(0xFF000000)
 )
 
+/** Armo el esquema oscuro: fondos casi negros con el verde y el cobre aclarados. */
 private val coloresOscuros = darkColorScheme(
     primary = Color(0xFF8ED99F),
     onPrimary = Color(0xFF063819),
@@ -116,6 +118,11 @@ private val coloresOscuros = darkColorScheme(
     scrim = Color(0xFF000000)
 )
 
+/**
+ * Envuelvo la app con la paleta, la tipografía y las formas de Master Martini.
+ * Elijo el esquema claro u oscuro según lo que diga el sistema, salvo que me
+ * indiquen otra cosa.
+ */
 @Composable
 fun MasterMartiniTheme(
     modoOscuro: Boolean = isSystemInDarkTheme(),

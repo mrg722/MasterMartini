@@ -7,7 +7,13 @@ import java.time.LocalDate
 import org.junit.Assert.*
 import org.junit.Test
 
+/**
+ * Compruebo las reglas de validación del registro y del perfil sin levantar la
+ * aplicación: trabajo directo contra los validadores.
+ */
 class ValidacionFormulariosTest {
+
+    /** Verifico que un formulario en blanco reclame los cinco campos a la vez. */
     @Test
     fun registroVacioMuestraTodosLosErrores() {
         val errores = ValidadorRegistro.validarFormulario("", "", "", "", false)
@@ -19,11 +25,13 @@ class ValidacionFormulariosTest {
         assertNotNull(errores.errorTerminos)
     }
 
+    /** Verifico que un registro bien llenado pase sin errores. */
     @Test
     fun registroValidoAceptaDatosDePrueba() {
         assertTrue(ValidadorRegistro.validarFormulario("Persona de prueba", "prueba@example.com", "clave1", "clave1", true).esValido)
     }
 
+    /** Reviso que se rechacen correos mal formados, contraseñas cortas y términos sin aceptar. */
     @Test
     fun rechazaCorreoIncorrectoYConfirmacionDistinta() {
         listOf("sin-arroba", "a..b@example.com", "a@-dominio.com", "a@dominio").forEach {
@@ -34,6 +42,7 @@ class ValidacionFormulariosTest {
         assertNotNull(ValidadorRegistro.validarTerminos(false))
     }
 
+    /** Confirmo que el validador del perfil reutiliza las reglas de nombre y correo del registro. */
     @Test
     fun perfilReutilizaValidacionesDeNombreYCorreo() {
         val errores = ValidadorPerfil.validar(PerfilUsuario())
@@ -42,6 +51,7 @@ class ValidacionFormulariosTest {
         assertNotNull(errores.fechaNacimiento)
     }
 
+    /** Pruebo días que no existen, meses inválidos, fechas futuras y formatos distintos a dd/mm/aaaa. */
     @Test
     fun fechaRechazaDiasImposiblesYFuturo() {
         val hoy = LocalDate.of(2026, 10, 26)
@@ -52,6 +62,7 @@ class ValidacionFormulariosTest {
         assertNull(ValidadorPerfil.validarFecha("26/10/2026", hoy))
     }
 
+    /** Verifico que las preferencias acepten cualquier texto y solo rechacen el vacío. */
     @Test
     fun perfilValidoAceptaPreferenciasLibres() {
         assertTrue(ValidadorPerfil.validar(PerfilUsuario("Persona de prueba", "prueba@example.com", "15/03/1968", "Sin restricciones")).esValido)

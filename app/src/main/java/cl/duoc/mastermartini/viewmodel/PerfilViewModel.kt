@@ -13,8 +13,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * Estado de la pantalla de perfil: los datos de la cuenta y el resumen de
- * actividad que se muestra arriba.
+ * Guardo lo que muestra la pantalla de perfil: los datos de la cuenta y el
+ * resumen de actividad que va arriba.
  */
 data class EstadoResumenPerfil(
     val perfil: PerfilUsuario = PerfilUsuario(),

@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 /**
- * Estado de la preparación paso a paso.
+ * Guardo la receta que se está preparando y en qué paso va.
  *
  * @param receta `null` cuando la ruta trae un identificador que no existe.
  */

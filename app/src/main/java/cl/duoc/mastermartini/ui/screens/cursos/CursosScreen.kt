@@ -77,6 +77,7 @@ fun CursosScreen(
                     )
                 }
             } else {
+                // Como portada uso la miniatura de la primera clase del curso.
                 items(estado.cursos, key = { it.id }) { curso ->
                     MartiniTarjetaCurso(
                         titulo = curso.titulo,

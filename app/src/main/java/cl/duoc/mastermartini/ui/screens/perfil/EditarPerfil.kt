@@ -54,19 +54,23 @@ fun EditarPerfil(alVolver: () -> Unit, modelo: EditarPerfilViewModel = viewModel
     val estado by modelo.estado.collectAsState()
     val contexto = LocalContext.current
 
+    // Recibo la imagen elegida en la galería y se la paso al modelo.
     val lanzadorGaleria = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         uri?.let(modelo::guardarFotoSeleccionada)
     }
 
+    // Le cuento al modelo si la foto se tomó o si la persona canceló.
     val lanzadorCamara = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { capturada ->
         modelo.confirmarCaptura(capturada)
     }
 
+    /** Pido al modelo el destino del archivo y abro la cámara apuntando ahí. */
     fun abrirCamara() {
         val destino = modelo.prepararCaptura() ?: return
         lanzadorCamara.launch(destino)
     }
 
+    // Si conceden el permiso abro la cámara; si no, muestro el aviso del modelo.
     val solicitarCamara = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { concedido ->
         if (concedido) abrirCamara()
         else modelo.informarError("Se necesita permiso para usar la cámara.")
@@ -93,12 +97,14 @@ fun EditarPerfil(alVolver: () -> Unit, modelo: EditarPerfilViewModel = viewModel
             error = estado.errorOperacion,
             exito = if (estado.guardado) "Cambios guardados" else null
         )
+        // Si la carga falló ofrezco reintentar; los campos aparecen recién cuando llegó el perfil.
         if (!estado.cargando && !estado.cargaCompleta) {
             TextButton(onClick = modelo::cargarPerfil) { Text("Reintentar carga") }
         }
         if (estado.cargaCompleta) {
             FotoPerfil(uriTexto = estado.fotoUri)
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                // Reviso el permiso de cámara: si ya está dado entro directo, si no lo pido.
                 OutlinedButton(
                     onClick = {
                         if (contexto.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {

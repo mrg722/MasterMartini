@@ -15,7 +15,7 @@ import kotlinx.coroutines.launch
 import java.io.IOException
 
 /**
- * Estado de la ficha de una receta.
+ * Guardo el estado de la ficha de una receta: la receta y si está en favoritas.
  *
  * @param receta `null` cuando la ruta trae un identificador que no existe.
  */

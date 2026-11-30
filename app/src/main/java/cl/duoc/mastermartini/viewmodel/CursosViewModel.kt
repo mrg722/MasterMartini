@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** Estado de la pantalla de cursos. */
+/** Guardo el estado de la pantalla de cursos: la lista que hay que mostrar. */
 data class EstadoCursos(
     val cursos: List<Curso> = emptyList()
 ) {

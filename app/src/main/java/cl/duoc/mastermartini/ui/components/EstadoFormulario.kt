@@ -31,9 +31,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 /**
- * Franja de estado de un formulario: carga, error y éxito.
- * Cada estado es una tarjeta teñida con su color de contenedor, de modo que
- * el mensaje nunca queda como texto gris suelto sobre el fondo crema.
+ * Muestro el estado de un formulario: carga, error y éxito.
+ * Tiño cada aviso con su color de contenedor y los hago aparecer y
+ * desaparecer con animación, anunciándolos además al lector de pantalla.
  */
 @Composable
 fun EstadoFormulario(
@@ -96,6 +96,11 @@ fun EstadoFormulario(
     }
 }
 
+/**
+ * Armo una franja de ancho completo con los colores que me pasan.
+ * Al principio pongo el indicador de carga si viene, si no el ícono, y
+ * después el texto.
+ */
 @Composable
 private fun FranjaEstado(
     contenedor: Color,

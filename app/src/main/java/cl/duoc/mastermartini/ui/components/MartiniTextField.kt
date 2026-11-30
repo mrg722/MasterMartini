@@ -32,9 +32,14 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 
-/** Alto mínimo del campo: deja el texto holgado y el área táctil sobre 48dp. */
+/** Doy el alto mínimo del campo: deja el texto holgado y el área táctil sobre 48dp. */
 private val AltoCampo = 60.dp
 
+/**
+ * Dibujo un campo de texto con borde y etiqueta. A la derecha muestro el ojo
+ * para ver la contraseña, o la marca de error o de campo válido. Si hay error,
+ * lo repito abajo con su ícono.
+ */
 @Composable
 fun MartiniTextField(
     valor: String,
@@ -76,7 +81,7 @@ fun MartiniTextField(
             ),
             trailingIcon = {
                 when {
-                    // El ojo manda: si es contraseña, el usuario necesita poder verla.
+                    // Doy prioridad al ojo: si es contraseña, el usuario necesita poder verla.
                     esContrasena && alCambiarVisibilidad != null -> {
                         IconButton(
                             onClick = alCambiarVisibilidad,
@@ -121,7 +126,7 @@ fun MartiniTextField(
                 unfocusedTextColor = esquema.onSurface,
                 disabledTextColor = esquema.onSurface.copy(alpha = 0.38f),
                 errorTextColor = esquema.onSurface,
-                // Un leve relleno separa el campo del fondo crema sin bajar el contraste.
+                // Me pongo un relleno suave para separarme del fondo crema sin bajar el contraste.
                 focusedContainerColor = esquema.surface,
                 unfocusedContainerColor = esquema.surfaceContainerLow,
                 disabledContainerColor = esquema.surfaceVariant.copy(alpha = 0.4f),

@@ -53,6 +53,7 @@ fun PreparacionScreen(
     alPasoAnterior: () -> Unit,
     alReproducirVideo: (VideoReceta) -> Unit = {}
 ) {
+    // Sin receta no tengo nada que dibujar, así que no pinto nada.
     val receta = estado.receta ?: return
     val video = receta.video
 
@@ -115,6 +116,7 @@ fun PreparacionScreen(
 
             Spacer(Modifier.height(12.dp))
 
+            // Cambio la tarjeta del paso con un fundido para que no salte de golpe.
             AnimatedContent(
                 targetState = estado.pasoActual,
                 transitionSpec = {
@@ -162,6 +164,7 @@ fun PreparacionScreen(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                // "Anterior" solo aparece si hay un paso atrás; en el último, "Siguiente" cierra.
                 if (!estado.esPrimerPaso) {
                     TextButton(
                         onClick = alPasoAnterior,

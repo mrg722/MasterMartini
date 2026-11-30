@@ -32,8 +32,10 @@ import cl.duoc.mastermartini.ui.components.MartiniTituloSeccion
 import cl.duoc.mastermartini.ui.components.MartiniTopBar
 
 /**
- * Detalle de un curso: muestra sus clases en orden, cada una con su video y un
- * acceso directo a la receta correspondiente del catálogo.
+ * Muestro las clases del curso en orden, cada una con su video y, si la clase
+ * tiene receta asociada, un acceso directo a ella.
+ *
+ * Recibo el curso ya resuelto: no busco nada, solo lo dibujo y aviso lo que tocan.
  */
 @Composable
 fun DetalleCursoScreen(
@@ -93,6 +95,7 @@ fun DetalleCursoScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
+                        // Número de la clase, contando desde 1 y no desde el índice.
                         Surface(
                             shape = MaterialTheme.shapes.small,
                             color = MaterialTheme.colorScheme.primary,
@@ -134,6 +137,7 @@ fun DetalleCursoScreen(
                         alReproducir = { alReproducirVideo(clase.video) }
                     )
 
+                    // El botón a la receta solo aparece si la clase tiene una asociada.
                     val recetaId = clase.recetaId
                     if (recetaId != null) {
                         TextButton(

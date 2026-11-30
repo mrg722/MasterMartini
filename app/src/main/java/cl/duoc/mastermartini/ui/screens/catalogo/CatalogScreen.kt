@@ -41,8 +41,11 @@ import cl.duoc.mastermartini.viewmodel.CatalogoViewModel
 import cl.duoc.mastermartini.viewmodel.FiltroCatalogo
 
 /**
- * Catálogo de recetas. La lista se desplaza en vertical (una receta bajo la
- * otra) y cada tarjeta muestra la portada del video cuando existe.
+ * Muestro el catálogo de recetas, una bajo la otra, con la portada del video
+ * cuando existe, más el buscador y los filtros.
+ *
+ * Las recetas, los favoritos y el nombre del saludo me los entrega
+ * [CatalogoViewModel]; yo solo le aviso lo que la persona escribe o toca.
  */
 @Composable
 fun CatalogScreen(
@@ -52,6 +55,7 @@ fun CatalogScreen(
 ) {
     val estado by modelo.estado.collectAsState()
     val recetas = estado.recetasVisibles
+    // Para el subtítulo me quedo solo con el primer nombre; si no hay, saludo sin nombre.
     val saludo = estado.nombreUsuario.trim().substringBefore(' ').ifBlank { "" }
 
     Scaffold(
@@ -183,6 +187,10 @@ fun CatalogScreen(
     }
 }
 
+/**
+ * Me reemplazo por un texto simple en la vista previa: necesito un ViewModel
+ * para funcionar y aquí no hay uno.
+ */
 @Preview(showBackground = true, heightDp = 900)
 @Composable
 private fun CatalogScreenPreview() {

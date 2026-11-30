@@ -22,10 +22,8 @@ enum class FiltroCatalogo(val etiqueta: String) {
 }
 
 /**
- * Estado de la pantalla de catálogo.
- *
- * Guardo las recetas ya resueltas por el ViewModel: la pantalla no vuelve a
- * filtrar ni a buscar nada por su cuenta.
+ * Guardo el estado de la pantalla de catálogo, con las recetas ya resueltas:
+ * la pantalla no vuelve a filtrar ni a buscar nada por su cuenta.
  */
 data class EstadoCatalogo(
     val busqueda: String = "",

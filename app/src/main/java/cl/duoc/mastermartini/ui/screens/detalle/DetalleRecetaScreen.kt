@@ -84,6 +84,7 @@ fun DetalleRecetaScreen(
                 .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
+            // La tarjeta del video solo se dibuja si la receta tiene uno.
             val video = receta.video
             if (video != null) {
                 MartiniTarjetaVideo(
@@ -147,6 +148,7 @@ fun DetalleRecetaScreen(
                 }
             }
 
+            // Algunas recetas traen un clip de apoyo además del video principal.
             val complementario = receta.videoComplementario
             if (complementario != null) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

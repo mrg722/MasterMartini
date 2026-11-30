@@ -13,9 +13,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
-/** Alto cómodo para dedo grueso y vista cansada (muy por sobre los 48dp mínimos). */
+/** Doy el alto cómodo para dedo grueso y vista cansada (muy por sobre los 48dp mínimos). */
 private val AltoBoton = 56.dp
 
+/**
+ * Armo el botón relleno que comparten los demás: ancho completo, esquinas
+ * grandes, texto centrado en dos líneas como máximo y una sombra liviana.
+ */
 @Composable
 private fun MartiniBotonBase(
     text: String,
@@ -37,8 +41,8 @@ private fun MartiniBotonBase(
         colors = ButtonDefaults.buttonColors(
             containerColor = contenedor,
             contentColor = contenido,
-            // Deshabilitado: plano, sin sombra y con 38% de opacidad en el texto,
-            // que es el patrón accesible de Material 3.
+            // Cuando me deshabilitan me dejo plano, con el fondo al 12% y el
+            // texto al 38%, que es el patrón accesible de Material 3.
             disabledContainerColor = superficie.copy(alpha = 0.12f),
             disabledContentColor = superficie.copy(alpha = 0.38f)
         ),
@@ -57,7 +61,7 @@ private fun MartiniBotonBase(
     }
 }
 
-/** Acción principal de la pantalla: verde de marca, relleno sólido. */
+/** Soy la acción principal de la pantalla: me pinto con el verde de marca. */
 @Composable
 fun MartiniPrimaryButton(
     text: String,
@@ -75,7 +79,7 @@ fun MartiniPrimaryButton(
     )
 }
 
-/** Acción de acento (cobre tostado): segunda prioridad, nunca dos en la misma vista. */
+/** Soy la acción de acento: me pinto con el color secundario (cobre tostado). */
 @Composable
 fun MartiniAccentButton(
     text: String,

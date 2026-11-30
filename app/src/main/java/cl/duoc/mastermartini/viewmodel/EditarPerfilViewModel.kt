@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.IOException
 
-/** Estado del formulario de edición del perfil. */
+/** Guardo el estado del formulario de edición: los datos, los errores y en qué va la operación. */
 data class EstadoEditarPerfil(
     val perfil: PerfilUsuario = PerfilUsuario(),
     val errores: ErroresPerfil = ErroresPerfil(),

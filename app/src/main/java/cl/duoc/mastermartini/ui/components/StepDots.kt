@@ -21,10 +21,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 /**
- * Indicador de pasos. El paso actual es una píldora ancha en color primario,
- * los pasos ya completados quedan en primario atenuado y los pendientes en
- * el contorno del tema. Así el avance se lee por forma y por color, no solo
- * por color.
+ * Marco en qué paso va el usuario: el actual lo estiro como píldora en color
+ * primario, los ya completados los dejo en primario atenuado y los pendientes
+ * en el contorno del tema, así el avance se lee por forma y no solo por color.
  */
 @Composable
 fun StepDots(
@@ -37,7 +36,7 @@ fun StepDots(
 
     Row(
         modifier = modifier
-            // Fila alta para que no quede pegada al contenido de arriba.
+            // Me reservo algo de alto para no quedar pegado al contenido de arriba.
             .heightIn(min = 24.dp)
             .semantics {
                 contentDescription = "Paso ${visible + 1} de $totalPasos"

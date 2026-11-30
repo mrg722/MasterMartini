@@ -46,6 +46,12 @@ import cl.duoc.mastermartini.ui.components.StepDots
 import cl.duoc.mastermartini.ui.theme.MasterMartiniTheme
 import cl.duoc.mastermartini.viewmodel.RegistroViewModel
 
+/**
+ * Pido los datos para crear la cuenta: nombre, correo, contraseña y los términos.
+ *
+ * La validación y el guardado los hace [RegistroViewModel]; yo muestro su estado
+ * y aviso cuando la cuenta queda creada o cuando quieren iniciar sesión.
+ */
 @Composable
 fun RegisterScreen(
     onCuentaCreada: () -> Unit,
@@ -54,6 +60,7 @@ fun RegisterScreen(
 ) {
     val estado by modelo.estado.collectAsState()
 
+    // En cuanto el modelo marca el registro como exitoso, aviso para seguir a los intereses.
     LaunchedEffect(estado.registroExitoso) {
         if (estado.registroExitoso) {
             onCuentaCreada()
@@ -186,6 +193,7 @@ fun RegisterScreen(
     }
 }
 
+/** Me muestro con el formulario en blanco para revisar el diseño. */
 @Preview(showBackground = true, heightDp = 900)
 @Composable
 private fun RegisterScreenPreview() {
