@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.mastermartini.data.model.PerfilUsuario
+import cl.duoc.mastermartini.data.repository.InteresesRepository
 import cl.duoc.mastermartini.data.repository.UsuarioRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,16 +20,22 @@ import kotlinx.coroutines.launch
 data class EstadoResumenPerfil(
     val perfil: PerfilUsuario = PerfilUsuario(),
     val intereses: Set<String> = emptySet(),
-    val favoritas: Set<String> = emptySet()
+    val favoritas: Set<String> = emptySet(),
+    val nombresDeIntereses: Map<String, String> = emptyMap()
 ) {
     val totalFavoritas: Int get() = favoritas.size
     val totalIntereses: Int get() = intereses.size
 
-    /** Armo el texto de los intereses listo para mostrar: "Cocina facil · Recetas rapidas". */
+    /**
+     * Armo el texto de los intereses con sus nombres de verdad, por ejemplo
+     * "Cocina fácil · Recetas rápidas". Si alguno no está en el catálogo, muestro
+     * su identificador legible en vez de dejar un hueco.
+     */
     val interesesLegibles: String
-        get() = intereses.sorted().joinToString(" · ") { interes ->
-            interes.replace('_', ' ').replaceFirstChar(Char::uppercase)
-        }
+        get() = intereses
+            .map { id -> nombresDeIntereses[id] ?: id.replace('_', ' ').replaceFirstChar(Char::uppercase) }
+            .sorted()
+            .joinToString(" · ")
 }
 
 /**
@@ -40,8 +47,13 @@ data class EstadoResumenPerfil(
 class PerfilViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
 
     private val usuarios = UsuarioRepository(aplicacion)
+    private val catalogoDeIntereses = InteresesRepository()
 
-    private val estadoMutable = MutableStateFlow(EstadoResumenPerfil())
+    // Dejo preparado el diccionario de identificador a nombre para mostrarlos bien escritos.
+    private val nombresDeIntereses =
+        catalogoDeIntereses.obtenerIntereses().associate { it.id to it.titulo }
+
+    private val estadoMutable = MutableStateFlow(EstadoResumenPerfil(nombresDeIntereses = nombresDeIntereses))
     val estado: StateFlow<EstadoResumenPerfil> = estadoMutable.asStateFlow()
 
     init {
@@ -51,7 +63,9 @@ class PerfilViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
                 usuarios.perfil,
                 usuarios.interesesElegidos,
                 usuarios.favoritas
-            ) { perfil, intereses, favoritas -> EstadoResumenPerfil(perfil, intereses, favoritas) }
+            ) { perfil, intereses, favoritas ->
+                EstadoResumenPerfil(perfil, intereses, favoritas, nombresDeIntereses)
+            }
                 .collect { nuevo -> estadoMutable.update { nuevo } }
         }
     }

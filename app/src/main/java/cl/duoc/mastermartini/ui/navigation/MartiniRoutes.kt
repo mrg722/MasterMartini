@@ -10,7 +10,6 @@ object MartiniRoutes {
     const val INTERESTS = "interests"
     const val CATALOG = "catalog"
     const val CURSOS = "cursos"
-    const val PUBLICACIONES = "publicaciones"
     const val PERFIL = "perfil"
     const val EDITAR_PERFIL = "editar_perfil"
     const val AJUSTES = "ajustes"

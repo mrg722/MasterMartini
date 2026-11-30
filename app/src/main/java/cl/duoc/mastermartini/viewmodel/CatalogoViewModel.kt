@@ -3,6 +3,7 @@ package cl.duoc.mastermartini.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import cl.duoc.mastermartini.data.model.OrigenRecetas
 import cl.duoc.mastermartini.data.model.Receta
 import cl.duoc.mastermartini.data.repository.RecetasRepository
 import cl.duoc.mastermartini.data.repository.UsuarioRepository
@@ -32,8 +33,12 @@ data class EstadoCatalogo(
     val favoritas: Set<String> = emptySet(),
     val nombreUsuario: String = "",
     val totalConVideo: Int = 0,
+    val origen: OrigenRecetas = OrigenRecetas.LOCAL,
     val error: String? = null
-)
+) {
+    /** Digo si el recetario que se está mostrando llegó desde el servicio. */
+    val vieneDelServidor: Boolean get() = origen == OrigenRecetas.SERVIDOR
+}
 
 /**
  * Manejo el catálogo de recetas: la búsqueda, los filtros y las favoritas.
@@ -55,6 +60,15 @@ class CatalogoViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) 
     val estado: StateFlow<EstadoCatalogo> = estadoMutable.asStateFlow()
 
     init {
+        // Pido el recetario al servicio; si no responde me quedo con la copia local.
+        viewModelScope.launch {
+            recetas.actualizarDesdeServidor()
+            estadoMutable.update {
+                it.copy(origen = recetas.origen(), totalConVideo = recetas.totalConVideo())
+            }
+            recalcularRecetas()
+        }
+
         // Me mantengo al día con las favoritas y el nombre de quien usa la app.
         viewModelScope.launch {
             combine(usuarios.favoritas, usuarios.nombreUsuario) { favoritas, nombre -> favoritas to nombre }
