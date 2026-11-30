@@ -27,11 +27,44 @@ object RetrofitInstance {
         "http://127.0.0.1:8080/"
     )
 
+    /** Dirección de Open Food Facts, la base pública de productos que consulto. */
+    const val URL_PRODUCTOS = "https://world.openfoodfacts.org/"
+
     private val cliente: OkHttpClient by lazy {
         OkHttpClient.Builder()
             .connectTimeout(3, TimeUnit.SECONDS)
             .readTimeout(5, TimeUnit.SECONDS)
             .build()
+    }
+
+    /**
+     * Cliente para el servicio público de productos.
+     *
+     * Le pongo un identificador de la aplicación en la cabecera porque ese
+     * servicio lo exige a quienes lo consultan, y le doy más tiempo de espera
+     * porque sale a internet y no a la red local.
+     */
+    private val clienteProductos: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .addInterceptor { cadena ->
+                val peticion = cadena.request().newBuilder()
+                    .header("User-Agent", "MasterMartini/1.0 (Android)")
+                    .build()
+                cadena.proceed(peticion)
+            }
+            .connectTimeout(10, TimeUnit.SECONDS)
+            .readTimeout(15, TimeUnit.SECONDS)
+            .build()
+    }
+
+    /** Entrego el servicio que consulta productos por código de barras. */
+    val productos: ProductosApiService by lazy {
+        Retrofit.Builder()
+            .baseUrl(URL_PRODUCTOS)
+            .client(clienteProductos)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+            .create(ProductosApiService::class.java)
     }
 
     /** Entrego un servicio por cada dirección conocida, para poder probarlas en orden. */

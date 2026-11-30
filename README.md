@@ -31,6 +31,8 @@ Documentación: [manual de uso](docs/manual-de-uso.md) · [arquitectura](docs/ar
   y administración de la cuenta local.
 - **Recetario desde el servicio.** La aplicación pide las recetas al microservicio; si no responde,
   usa la copia que trae incluida y sigue funcionando igual.
+- **Consultar un producto.** Desde el catálogo se puede escribir el código de barras de un envase
+  y revisar su marca, su contenido y sus ingredientes.
 
 ---
 
@@ -52,7 +54,7 @@ app/src/main/java/cl/duoc/mastermartini/
 │   ├── model/        Receta, PasoPreparacion, Curso, ClaseCurso, VideoReceta,
 │   │                 PerfilUsuario, Interest, TemaApp, OrigenRecetas
 │   ├── local/        PreferenciasUsuario (DataStore)
-│   ├── remote/       ApiService y RetrofitInstance
+│   ├── remote/       ApiService, ProductosApiService y RetrofitInstance
 │   ├── repository/   Recetas, Cursos, Intereses, Usuario, FotoPerfil, AlmacenRecetas
 │   └── validation/   ValidadorRegistro y ValidadorPerfil
 ├── viewmodel/        Uno por pantalla, con su data class de estado y StateFlow
@@ -117,7 +119,14 @@ El APK de depuración queda en `app\build\outputs\apk\debug\app-debug.apk`.
 
 ### 3. Que la aplicación alcance el microservicio
 
-La aplicación prueba dos direcciones, en este orden:
+La aplicación consume dos servicios distintos:
+
+| Servicio | Para qué | Necesita el servidor local |
+|---|---|---|
+| Microservicio propio, en `servidor/` | Entrega el recetario | Sí |
+| [Open Food Facts](https://world.openfoodfacts.org/), base pública y colaborativa de alimentos | Consulta de un producto por su código de barras | No, sale a internet |
+
+Para el microservicio, la aplicación prueba dos direcciones, en este orden:
 
 1. `http://10.0.2.2:8080/` — la forma habitual en que el emulador alcanza el computador.
 2. `http://127.0.0.1:8080/` — funciona ejecutando antes:
@@ -149,6 +158,7 @@ gradlew.bat :app:connectedDebugAndroidTest
 | `ValidacionFormulariosTest` | Reglas de registro y de perfil | JUnit 4 |
 | `RecetasRepositoryTest` | Que el repositorio se quede con lo del servicio, que pruebe la dirección siguiente y que vuelva al recetario local | Kotest, MockK, coroutines-test |
 | `CatalogoViewModelTest` | Búsqueda, filtros y estado del catálogo | Kotest |
+| `ProductosRepositoryTest` | Que traduzca la respuesta del servicio público y distinga "no existe" de "falló la consulta" | Kotest, MockK, coroutines-test |
 | `CatalogScreenTest` | Que el catálogo se dibuje con su buscador, sus filtros y sus recetas | Compose UI Test |
 
 Las pruebas unitarias y las de interfaz **no se empaquetan dentro del APK**: corren desde Android
