@@ -24,6 +24,10 @@ class RecetasMundoRepository(
     suspend fun buscarPorIngrediente(ingrediente: String): List<RecetaDelMundo> =
         api.buscarPorIngrediente(ingrediente.trim()).comidas.orEmpty().map { it.aModelo() }
 
+    /** Busco una receta puntual por su identificador; devuelvo `null` si no está. */
+    suspend fun buscarPorId(id: String): RecetaDelMundo? =
+        api.buscarPorId(id.trim()).comidas.orEmpty().firstOrNull()?.aModelo()
+
     /** Paso una comida del servicio al modelo propio, rellenando lo que llegue nulo. */
     private fun ComidaRemota.aModelo() = RecetaDelMundo(
         id = id.orEmpty(),
@@ -31,6 +35,7 @@ class RecetasMundoRepository(
         categoria = categoria.orEmpty().trim(),
         pais = pais.orEmpty().trim(),
         urlMiniatura = miniatura.orEmpty().trim(),
-        instrucciones = instrucciones.orEmpty().trim()
+        instrucciones = instrucciones.orEmpty().trim(),
+        ingredientes = ingredientesConMedida()
     )
 }

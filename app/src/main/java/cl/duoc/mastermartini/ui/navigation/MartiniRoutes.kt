@@ -18,6 +18,7 @@ object MartiniRoutes {
     const val PREPARACION = "preparacion/{recetaId}"
     const val DETALLE_CURSO = "curso/{cursoId}"
     const val VIDEO = "video/{videoId}"
+    const val DETALLE_RECETA_MUNDO = "receta_mundo/{recetaMundoId}"
 
     /** Armo la ruta al detalle de una receta con su id ya puesto. */
     fun detalle(recetaId: String) = "detalle/$recetaId"
@@ -27,4 +28,6 @@ object MartiniRoutes {
     fun curso(cursoId: String) = "curso/$cursoId"
     /** Armo la ruta del reproductor con el id del video de YouTube. */
     fun video(videoId: String) = "video/$videoId"
+    /** Armo la ruta al detalle de una receta del recetario internacional. */
+    fun recetaDelMundo(recetaId: String) = "receta_mundo/$recetaId"
 }

@@ -55,6 +55,7 @@ import cl.duoc.mastermartini.viewmodel.FuenteBusqueda
 fun BuscadorScreen(
     alVolver: () -> Unit,
     alAbrirReceta: (String) -> Unit,
+    alAbrirRecetaDelMundo: (String) -> Unit,
     modelo: BuscadorViewModel = viewModel()
 ) {
     val estado by modelo.estado.collectAsState()
@@ -170,7 +171,10 @@ fun BuscadorScreen(
                     )
                 }
                 items(estado.recetasDelMundo, key = { it.id }) { receta ->
-                    TarjetaRecetaDelMundo(receta = receta)
+                    TarjetaRecetaDelMundo(
+                        receta = receta,
+                        alAbrir = { alAbrirRecetaDelMundo(receta.id) }
+                    )
                 }
             }
 
@@ -197,10 +201,14 @@ private fun TarjetaRecetaChilena(receta: Receta, alAbrir: () -> Unit) {
     )
 }
 
-/** Dibujo una receta del recetario internacional: portada, nombre, origen y un resumen. */
+/**
+ * Dibujo una receta del recetario internacional: portada, nombre, origen y un
+ * resumen. Al tocarla se abre su ficha completa, donde se puede traducir.
+ */
 @Composable
-private fun TarjetaRecetaDelMundo(receta: RecetaDelMundo) {
+private fun TarjetaRecetaDelMundo(receta: RecetaDelMundo, alAbrir: () -> Unit) {
     Card(
+        onClick = alAbrir,
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -238,11 +246,17 @@ private fun TarjetaRecetaDelMundo(receta: RecetaDelMundo) {
                 }
                 if (receta.instrucciones.isNotBlank()) {
                     Text(
-                        text = receta.instruccionesResumidas(),
+                        text = receta.instruccionesResumidas(180),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+                Text(
+                    text = "Toca para ver la receta completa y traducirla",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold
+                )
             }
         }
     }

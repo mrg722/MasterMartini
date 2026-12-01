@@ -27,6 +27,7 @@ import cl.duoc.mastermartini.ui.screens.intereses.InterestsScreen
 import cl.duoc.mastermartini.ui.screens.perfil.EditarPerfil
 import cl.duoc.mastermartini.ui.screens.perfil.PerfilScreen
 import cl.duoc.mastermartini.ui.screens.buscador.BuscadorScreen
+import cl.duoc.mastermartini.ui.screens.buscador.DetalleRecetaMundoScreen
 import cl.duoc.mastermartini.ui.screens.video.ReproductorVideoScreen
 import cl.duoc.mastermartini.viewmodel.AppViewModel
 import cl.duoc.mastermartini.viewmodel.DetalleCursoViewModel
@@ -146,8 +147,16 @@ fun MartiniNavGraph(
         composable(MartiniRoutes.BUSCADOR) {
             BuscadorScreen(
                 alVolver = { navController.popBackStack() },
-                alAbrirReceta = { recetaId -> navController.navigate(MartiniRoutes.detalle(recetaId)) }
+                alAbrirReceta = { recetaId -> navController.navigate(MartiniRoutes.detalle(recetaId)) },
+                alAbrirRecetaDelMundo = { recetaId ->
+                    navController.navigate(MartiniRoutes.recetaDelMundo(recetaId))
+                }
             )
+        }
+
+        composable(MartiniRoutes.DETALLE_RECETA_MUNDO) {
+            // El identificador de la ruta lo lee el propio ViewModel con SavedStateHandle.
+            DetalleRecetaMundoScreen(alVolver = { navController.popBackStack() })
         }
 
         composable(MartiniRoutes.CURSOS) {
