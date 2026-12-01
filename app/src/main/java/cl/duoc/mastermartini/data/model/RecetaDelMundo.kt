@@ -12,7 +12,8 @@ data class RecetaDelMundo(
     val categoria: String,
     val pais: String,
     val urlMiniatura: String,
-    val instrucciones: String
+    val instrucciones: String,
+    val ingredientes: List<String> = emptyList()
 ) {
     /** Armo la línea de resumen: "Beef · Argentina", saltándome lo que venga vacío. */
     val resumen: String

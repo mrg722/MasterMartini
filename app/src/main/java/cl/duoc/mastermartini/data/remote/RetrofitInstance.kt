@@ -33,6 +33,9 @@ object RetrofitInstance {
     /** Dirección de TheMealDB, el recetario internacional que consulto. */
     const val URL_RECETAS_MUNDO = "https://www.themealdb.com/"
 
+    /** Dirección de MyMemory, el servicio con el que traduzco al español. */
+    const val URL_TRADUCTOR = "https://api.mymemory.translated.net/"
+
     private val cliente: OkHttpClient by lazy {
         OkHttpClient.Builder()
             .connectTimeout(3, TimeUnit.SECONDS)
@@ -78,6 +81,16 @@ object RetrofitInstance {
             .addConverterFactory(GsonConverterFactory.create())
             .build()
             .create(RecetasMundoApiService::class.java)
+    }
+
+    /** Entrego el servicio de traducción al español. */
+    val traductor: TraductorApiService by lazy {
+        Retrofit.Builder()
+            .baseUrl(URL_TRADUCTOR)
+            .client(clienteProductos)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+            .create(TraductorApiService::class.java)
     }
 
     /** Entrego un servicio por cada dirección conocida, para poder probarlas en orden. */
