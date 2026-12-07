@@ -17,14 +17,22 @@ object RetrofitInstance {
     /**
      * Direcciones donde puede estar el servicio, en orden de intento.
      *
-     * `10.0.2.2` es la forma habitual en que el emulador alcanza el equipo donde
-     * corre el servidor. Si el cortafuegos del equipo bloquea esa ruta, queda la
-     * segunda, que funciona ejecutando `adb reverse tcp:8080 tcp:8080`. En un
-     * teléfono físico hay que usar la dirección del equipo en la red local.
+     * Las pruebo en orden y me quedo con la primera que responda:
+     *
+     * 1. `10.0.2.2` es la forma habitual en que el emulador alcanza el equipo
+     *    donde corre el servidor.
+     * 2. `127.0.0.1` funciona en el emulador ejecutando antes
+     *    `adb reverse tcp:8080 tcp:8080`, útil cuando el cortafuegos bloquea la
+     *    primera.
+     * 3. La dirección del equipo en la red local, que es la que necesita un
+     *    teléfono físico conectado al mismo wifi. Si la red cambia, esta hay
+     *    que actualizarla; mientras tanto la aplicación igual funciona con su
+     *    copia local del catálogo.
      */
     val DIRECCIONES = listOf(
         "http://10.0.2.2:8080/",
-        "http://127.0.0.1:8080/"
+        "http://127.0.0.1:8080/",
+        "http://192.168.1.86:8080/"
     )
 
     /** Dirección del servicio oEmbed de YouTube, que confirma la ficha de un video. */
