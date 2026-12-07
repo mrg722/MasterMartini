@@ -54,6 +54,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.annotation.DrawableRes
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -62,6 +63,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -237,7 +239,8 @@ fun MartiniPortada(
     descripcion: String,
     modifier: Modifier = Modifier,
     mostrarBotonPlay: Boolean = false,
-    icono: ImageVector = Icons.Filled.RestaurantMenu
+    icono: ImageVector = Icons.Filled.RestaurantMenu,
+    @DrawableRes ilustracion: Int? = null
 ) {
     val imagen = recordarMiniatura(urlMiniatura)
     val colorInicio = MaterialTheme.colorScheme.primaryContainer
@@ -255,7 +258,16 @@ fun MartiniPortada(
             .semantics { contentDescription = descripcion },
         contentAlignment = Alignment.Center
     ) {
-        if (imagen == null) {
+        if (imagen == null && ilustracion != null) {
+            // Cuando la receta no tiene video uso su ilustración propia, para
+            // que la tarjeta no quede como un hueco de color.
+            Image(
+                painter = painterResource(ilustracion),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+        } else if (imagen == null) {
             Icon(
                 imageVector = icono,
                 contentDescription = null,
@@ -316,7 +328,8 @@ fun MartiniTarjetaReceta(
     esFavorita: Boolean,
     alAbrir: () -> Unit,
     alAlternarFavorita: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    @DrawableRes ilustracion: Int? = null
 ) {
     Card(
         onClick = alAbrir,
@@ -331,6 +344,7 @@ fun MartiniTarjetaReceta(
                     urlMiniatura = urlMiniatura,
                     descripcion = "Portada de $titulo",
                     mostrarBotonPlay = tieneVideo,
+                    ilustracion = ilustracion,
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(16f / 9f)

@@ -4,9 +4,11 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import cl.duoc.mastermartini.data.model.FichaVideo
 import cl.duoc.mastermartini.data.model.Receta
 import cl.duoc.mastermartini.data.repository.RecetasRepository
 import cl.duoc.mastermartini.data.repository.UsuarioRepository
+import cl.duoc.mastermartini.data.repository.VideosRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,8 +24,13 @@ import java.io.IOException
 data class EstadoDetalleReceta(
     val receta: Receta? = null,
     val esFavorita: Boolean = false,
+    val fichaVideo: FichaVideo? = null,
+    val confirmandoVideo: Boolean = false,
     val error: String? = null
-)
+) {
+    /** Digo si YouTube confirmó que el video sigue publicado. */
+    val videoConfirmado: Boolean get() = fichaVideo != null
+}
 
 /**
  * Preparo la ficha de una receta: la busco por el id de la ruta y sigo si está
@@ -38,6 +45,7 @@ class DetalleRecetaViewModel(
 ) : AndroidViewModel(aplicacion) {
 
     private val usuarios = UsuarioRepository(aplicacion)
+    private val videos = VideosRepository()
     private val recetaId: String? = estadoGuardado["recetaId"]
 
     private val estadoMutable = MutableStateFlow(
@@ -46,11 +54,27 @@ class DetalleRecetaViewModel(
     val estado: StateFlow<EstadoDetalleReceta> = estadoMutable.asStateFlow()
 
     init {
+        confirmarVideo()
         // Me quedo escuchando las favoritas para que el corazón refleje siempre lo guardado.
         viewModelScope.launch {
             usuarios.favoritas.collect { favoritas ->
                 estadoMutable.update { it.copy(esFavorita = recetaId != null && recetaId in favoritas) }
             }
+        }
+    }
+
+    /**
+     * Le pregunto a YouTube si el video de esta receta sigue publicado y con
+     * qué nombre. Es la única consulta que hago a un servicio de terceros.
+     *
+     * Si no responde no pasa nada: la ficha sigue mostrando lo que ya tenía.
+     */
+    private fun confirmarVideo() {
+        val id = estadoMutable.value.receta?.video?.youtubeId ?: return
+        estadoMutable.update { it.copy(confirmandoVideo = true) }
+        viewModelScope.launch {
+            val ficha = videos.confirmar(id)
+            estadoMutable.update { it.copy(confirmandoVideo = false, fichaVideo = ficha) }
         }
     }
 

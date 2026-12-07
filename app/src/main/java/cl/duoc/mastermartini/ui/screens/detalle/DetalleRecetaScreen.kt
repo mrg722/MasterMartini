@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -27,12 +28,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import cl.duoc.mastermartini.data.model.FichaVideo
 import cl.duoc.mastermartini.data.model.Receta
 import cl.duoc.mastermartini.data.model.VideoReceta
 import cl.duoc.mastermartini.ui.components.MartiniEtiqueta
 import cl.duoc.mastermartini.ui.components.MartiniPrimaryButton
+import cl.duoc.mastermartini.ui.components.MartiniPortada
 import cl.duoc.mastermartini.ui.components.MartiniTarjetaVideo
+import cl.duoc.mastermartini.ui.components.PortadasRecetas
 import cl.duoc.mastermartini.ui.components.MartiniTituloSeccion
 import cl.duoc.mastermartini.ui.components.MartiniTopBar
 
@@ -44,6 +49,8 @@ import cl.duoc.mastermartini.ui.components.MartiniTopBar
 fun DetalleRecetaScreen(
     receta: Receta,
     esFavorita: Boolean,
+    fichaVideo: FichaVideo?,
+    confirmandoVideo: Boolean,
     alVolver: () -> Unit,
     alPreparar: () -> Unit,
     alAlternarFavorita: () -> Unit,
@@ -85,15 +92,37 @@ fun DetalleRecetaScreen(
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
             // La tarjeta del video solo se dibuja si la receta tiene uno.
+            // Cuando no hay video, muestro la fotografía de la preparación.
             val video = receta.video
             if (video != null) {
                 MartiniTarjetaVideo(
-                    titulo = video.titulo,
-                    canal = video.canal,
+                    titulo = fichaVideo?.title ?: video.titulo,
+                    canal = fichaVideo?.canal ?: video.canal,
                     duracion = video.duracion,
                     urlMiniatura = video.urlMiniatura,
                     etiquetaSuperior = "Video de la receta",
                     alReproducir = { alReproducirVideo(video) }
+                )
+                // Digo si el video sigue publicado. El dato lo confirma
+                // YouTube, no nosotros.
+                Text(
+                    text = when {
+                        confirmandoVideo -> "Comprobando el video en YouTube…"
+                        (fichaVideo != null) -> "Video confirmado en YouTube · ${fichaVideo?.canal}"
+                        else -> "No se pudo comprobar el video ahora. Se muestran los datos guardados."
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                MartiniPortada(
+                    urlMiniatura = null,
+                    descripcion = "Fotografía de ${receta.titulo}",
+                    ilustracion = PortadasRecetas.de(receta.id, receta.categoria),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(16f / 9f)
+                        .clip(MaterialTheme.shapes.large)
                 )
             }
 

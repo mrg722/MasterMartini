@@ -216,6 +216,8 @@ fun MartiniNavGraph(
                 DetalleRecetaScreen(
                     receta = receta,
                     esFavorita = estado.esFavorita,
+                    fichaVideo = estado.fichaVideo,
+                    confirmandoVideo = estado.confirmandoVideo,
                     alVolver = { navController.popBackStack() },
                     alPreparar = { navController.navigate(MartiniRoutes.preparacion(receta.id)) },
                     alAlternarFavorita = modelo::alternarFavorita,

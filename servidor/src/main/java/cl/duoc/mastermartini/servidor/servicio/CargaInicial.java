@@ -80,7 +80,7 @@ public class CargaInicial implements CommandLineRunner {
         crearProducto("gelatina_brillo", "Gelatina de brillo neutra", "Terminación en frío que da brillo y protege la fruta.", "Balde 6 kg", "Terminaciones", "pasteleria_vitrina");
         crearProducto("base_helado", "Base neutra para helado", "Base en polvo para helado de crema, se disuelve en frío.", "Bolsa 2 kg", "Bases", "heladeria");
         crearProducto("pasta_frutilla", "Pasta concentrada de frutilla", "Pasta saborizante para helados y rellenos.", "Pote 3 kg", "Pastas", "heladeria");
-        crearProducto("margarina_bolleria", "Margarina para bollería", "Margarina plastica para masas dulces fermentadas.", "Caja 10 kg", "Grasas", "bolleria");
+        crearProducto("margarina_bolleria", "Margarina para bollería", "Margarina plástica para masas dulces fermentadas.", "Caja 10 kg", "Grasas", "bolleria");
         crearProducto("margarina_hojaldre", "Margarina para hojaldre", "Margarina de alto punto de fusión para laminado.", "Caja 10 kg", "Grasas", "masas_hoja");
         crearProducto("mantequilla_galleta", "Mantequilla en pan para galletería", "Mantequilla de trabajo para masas quebradas.", "Caja 10 kg", "Grasas", "galletas");
         crearProducto("premezcla_empanada", "Premezcla para masa de empanada", "Premezcla que entrega una masa elástica y fácil de estirar.", "Bolsa 10 kg", "Premezclas", "empanadas");
@@ -106,6 +106,7 @@ public class CargaInicial implements CommandLineRunner {
         bombon.agregarPaso("Rellena", "Deja cristalizar diez minutos y rellena hasta tres cuartos con la crema de avellanas.");
         bombon.agregarPaso("Cierra y desmolda", "Tapa con cobertura templada, raspa el excedente y enfría a 16 grados antes de desmoldar.");
         usar(bombon, "cobertura_semiamarga", "crema_avellana", "manteca_cacao");
+        bombon.asignarVideo("jljTmkGSDXg", "¡Bombones de CHOCOLATE caseros, fáciles y deliciosos! | Receta Irresistible 🍫😍  | QUIERO CUPCAKES", "Quiero Cupcakes", "10:28");
         guardar(bombon);
 
         Receta tableta = nuevaReceta("tableta_leche", "Tableta de chocolate de leche", "Tableta moldeada con cobertura de leche y terminación brillante.", 60, "Básico", false, "chocolateria");
@@ -114,6 +115,7 @@ public class CargaInicial implements CommandLineRunner {
         tableta.agregarPaso("Moldea", "Vierte en el molde de tableta y golpea para nivelar.");
         tableta.agregarPaso("Cristaliza", "Enfría a 16 grados durante treinta minutos y desmolda de un golpe seco.");
         usar(tableta, "cobertura_leche");
+        tableta.asignarVideo("rhChzhtmRRs", "ATEMPERADO DEL CHOCOLATE 🍫 | ¿QUÉ ES? Y 2 MÉTODOS SENCILLOS | Dagny Bakes 👩‍🍳", "Dagny Bakes", "10:04");
         guardar(tableta);
 
         Receta brownie = nuevaReceta("brownie_vitrina", "Brownie de vitrina en placa", "Brownie denso cortado en porciones para exhibición diaria.", 70, "Básico", false, "pasteleria_vitrina");
@@ -126,6 +128,7 @@ public class CargaInicial implements CommandLineRunner {
         brownie.agregarPaso("Hornea", "Hornea a 180 grados por veinticinco minutos; debe quedar húmedo al centro.");
         brownie.agregarPaso("Corta", "Enfría por completo antes de cortar en porciones de seis por seis.");
         usar(brownie, "premezcla_brownie");
+        brownie.asignarVideo("tuc5Ez2ISxI", "Brownies: receta original de Palmer´s House", "Isabel Vermal", "5:17");
         guardar(brownie);
 
         Receta tartaleta = nuevaReceta("tartaleta_frutas", "Tartaleta de frutas con brillo", "Tartaleta de masa quebrada con crema y fruta fresca abrillantada.", 120, "Intermedio", false, "pasteleria_vitrina");
@@ -138,6 +141,7 @@ public class CargaInicial implements CommandLineRunner {
         tartaleta.agregarPaso("Rellena y decora", "Deja enfriar, rellena con crema pastelera y ordena la fruta.");
         tartaleta.agregarPaso("Abrillanta", "Pincela con la gelatina de brillo en frío para sellar la fruta.");
         usar(tartaleta, "gelatina_brillo", "mantequilla_galleta");
+        tartaleta.asignarVideo("57xNRSyBm6Y", "TARTALETA DE FRUTAS. EL PASO A PASO PARA HACER UNA TARTALETA PERFECTA, HERMOSA Y DELICIOSA.", "Alvaro Barrientos Montero", "14:01");
         guardar(tartaleta);
 
         Receta heladoCrema = nuevaReceta("helado_crema", "Helado de crema base blanca", "Base blanca de heladería lista para saborizar.", 240, "Intermedio", false, "heladeria");
@@ -148,6 +152,7 @@ public class CargaInicial implements CommandLineRunner {
         heladoCrema.agregarPaso("Madura", "Deja la mezcla en frío a 4 grados durante cuatro horas.");
         heladoCrema.agregarPaso("Manteca", "Pasa por la mantecadora hasta alcanzar textura cremosa y lleva a vitrina.");
         usar(heladoCrema, "base_helado");
+        heladoCrema.asignarVideo("egXiKtyX6LQ", "Como hacer  CREMA BASE DE HELADO CASERO con solo 4 ingredientes 🍨✅", "SONQU", "3:32");
         guardar(heladoCrema);
 
         Receta sorbete = nuevaReceta("sorbete_frutilla", "Sorbete de frutilla", "Sorbete de fruta sin lácteos, de color intenso.", 200, "Básico", true, "heladeria");
@@ -158,6 +163,7 @@ public class CargaInicial implements CommandLineRunner {
         sorbete.agregarPaso("Incorpora la pasta", "Agrega la pasta de frutilla y mezcla hasta integrar.");
         sorbete.agregarPaso("Mantecado", "Mantécala y conserva a menos 14 grados.");
         usar(sorbete, "pasta_frutilla");
+        sorbete.asignarVideo("RSTlsi0zBek", "HELADO DE FRESA CASERO CON SOLO 3 INGREDIENTES + VÁMONOS DE PASEO 🌊 | POSTRES CON IXCHEL", "Postres con Ixchel", "3:35");
         guardar(sorbete);
 
         Receta berlin = nuevaReceta("berlin_crema", "Berlín relleno de crema", "Masa dulce fermentada, frita y rellena.", 180, "Intermedio", false, "bolleria");
@@ -170,6 +176,7 @@ public class CargaInicial implements CommandLineRunner {
         berlin.agregarPaso("Forma y fermenta de nuevo", "Bolea porciones de 60 gramos y fermenta cuarenta minutos.");
         berlin.agregarPaso("Fríe y rellena", "Fríe a 175 grados por lado y medio minuto, enfría y rellena con manga.");
         usar(berlin, "margarina_bolleria", "levadura_seca");
+        berlin.asignarVideo("T_OLTfwdUcU", "Berlinesas 😘 (receta facil economica q deja buena ganancia😅💵💸", "Jacc Kitchen", "4:43");
         guardar(berlin);
 
         Receta trenza = nuevaReceta("trenza_brioche", "Trenza de brioche", "Masa enriquecida trenzada para vitrina de desayuno.", 210, "Intermedio", false, "bolleria");
@@ -182,9 +189,10 @@ public class CargaInicial implements CommandLineRunner {
         trenza.agregarPaso("Trenza", "Divide en tres cabos, trenza y coloca en molde.");
         trenza.agregarPaso("Fermenta y hornea", "Fermenta noventa minutos, pinta con huevo y hornea a 165 grados por treinta minutos.");
         usar(trenza, "margarina_bolleria", "levadura_seca");
+        trenza.asignarVideo("K6-Q4mUSqcE", "Pan de brioche en trenza. Receta fácil", "Anna recetasfaciles", "8:26");
         guardar(trenza);
 
-        Receta hojaldre = nuevaReceta("hojaldre_base", "Masa de hoja basica", "Hojaldre de seis vueltas simples, base de toda la linea laminada.", 300, "Avanzado", true, "masas_hoja");
+        Receta hojaldre = nuevaReceta("hojaldre_base", "Masa de hoja básica", "Hojaldre de seis vueltas simples, base de toda la línea laminada.", 300, "Avanzado", true, "masas_hoja");
         hojaldre.agregarIngrediente("Harina, 2 kg");
         hojaldre.agregarIngrediente("Margarina para hojaldre, 1,2 kg");
         hojaldre.agregarIngrediente("Agua fría, 900 g");
@@ -194,15 +202,17 @@ public class CargaInicial implements CommandLineRunner {
         hojaldre.agregarPaso("Da las vueltas", "Realiza seis vueltas simples con veinte minutos de frío entre cada una.");
         hojaldre.agregarPaso("Reposa antes de usar", "Deja la masa en frío dos horas antes de cortar las piezas.");
         usar(hojaldre, "margarina_hojaldre");
+        hojaldre.asignarVideo("SqhCHnB7H-w", "HOJALDRE CASERO PARA PRINCIPIANTES", "Cocina fácil con MJ", "5:53");
         guardar(hojaldre);
 
-        Receta palmera = nuevaReceta("palmera_azucar", "Palmeras de azúcar", "Pieza clasica de hojaldre caramelizado.", 90, "Básico", true, "masas_hoja");
+        Receta palmera = nuevaReceta("palmera_azucar", "Palmeras de azúcar", "Pieza clásica de hojaldre caramelizado.", 90, "Básico", true, "masas_hoja");
         palmera.agregarIngrediente("Masa de hoja, 1 kg");
         palmera.agregarIngrediente("Azúcar granulada, 400 g");
         palmera.agregarPaso("Estira sobre azúcar", "Estira la masa sobre azúcar en vez de harina, a tres milímetros.");
         palmera.agregarPaso("Forma", "Pliega los extremos hacia el centro dos veces y cierra como libro.");
         palmera.agregarPaso("Corta y hornea", "Corta de un centímetro, separa bien en la lata y hornea a 190 grados hasta caramelizar.");
         usar(palmera, "margarina_hojaldre");
+        palmera.asignarVideo("2Nu-So0lfsA", "PALMERAS DE PLAYA. LA RECETA PERFECTA PARA LAS MÁS RICAS PALMERAS DULCES PLAYERAS", "Alvaro Barrientos Montero", "29:34");
         guardar(palmera);
 
         Receta mantequilla = nuevaReceta("galleta_mantequilla", "Galleta de mantequilla", "Masa quebrada de corte para galletería de vitrina.", 80, "Básico", false, "galletas");
@@ -215,6 +225,7 @@ public class CargaInicial implements CommandLineRunner {
         mantequilla.agregarPaso("Enfría y corta", "Deja en frío una hora, estira a cuatro milímetros y corta.");
         mantequilla.agregarPaso("Hornea", "Hornea a 170 grados por doce minutos hasta que los bordes doren.");
         usar(mantequilla, "mantequilla_galleta");
+        mantequilla.asignarVideo("6bFpU0EWfvE", "GALLETAS DE MANTEQUILLA. UNA RECETA PERFECTA Y MUY FÁCIL PARA HACER EN CASA. ALVARO BARRIENTOS", "Alvaro Barrientos Montero", "14:17");
         guardar(mantequilla);
 
         Receta alfajor = nuevaReceta("galleta_rellena", "Galleta rellena de chocolate", "Dos discos de masa quebrada unidos con relleno de avellanas.", 110, "Intermedio", false, "galletas");
@@ -225,6 +236,7 @@ public class CargaInicial implements CommandLineRunner {
         alfajor.agregarPaso("Rellena", "Une de a dos con la crema de avellanas usando manga.");
         alfajor.agregarPaso("Termina", "Sumerge la mitad en cobertura templada y deja cristalizar sobre papel.");
         usar(alfajor, "crema_avellana", "cobertura_semiamarga", "mantequilla_galleta");
+        alfajor.asignarVideo("wYvx9fLtfLI", "Alfajor de chocolate receta Argentina alfajores marplatenses", "miel house", "4:27");
         guardar(alfajor);
 
         Receta empanadaPino = nuevaReceta("empanada_pino", "Empanada de pino de horno", "Empanada de horno con masa de premezcla y relleno de pino.", 120, "Intermedio", false, "empanadas");
@@ -237,8 +249,8 @@ public class CargaInicial implements CommandLineRunner {
         empanadaPino.agregarPaso("Arma la masa", "Mezcla la premezcla con el agua tibia y amasa hasta obtener una masa elástica.");
         empanadaPino.agregarPaso("Arma las empanadas", "Estira discos de quince centímetros, rellena y cierra con pliegue.");
         empanadaPino.agregarPaso("Hornea", "Pinta con huevo y hornea a 200 grados por veinte minutos.");
-        empanadaPino.asignarVideo("BaqZU8LIClc", "Empanada de pino chilena, receta completa", "Video tecnico de referencia", "");
         usar(empanadaPino, "premezcla_empanada");
+        empanadaPino.asignarVideo("W5SLPDdEa70", "PINO PARA EMPANADA CHILENA. Así se hace el PINO MÁS DELICIOSO para rellenar la empanada perfecta.", "Alvaro Barrientos Montero", "14:37");
         guardar(empanadaPino);
 
         Receta empanadaQueso = nuevaReceta("empanada_queso", "Empanada frita de queso", "Empanada frita de masa delgada y queso fundente.", 75, "Básico", false, "empanadas");
@@ -249,6 +261,7 @@ public class CargaInicial implements CommandLineRunner {
         empanadaQueso.agregarPaso("Arma", "Estira a dos milímetros, corta discos y coloca un bastón de queso.");
         empanadaQueso.agregarPaso("Frie", "Sella con tenedor y fríe a 180 grados hasta dorar por ambos lados.");
         usar(empanadaQueso, "premezcla_empanada");
+        empanadaQueso.asignarVideo("cAPvrCg4r4I", "EMPANADAS DE QUESO TIPICAS CHILENAS - SILVANA COCINA", "SilvanaCocina", "10:03");
         guardar(empanadaQueso);
 
         Receta panMolde = nuevaReceta("pan_molde", "Pan de molde blanco", "Pan de molde de miga cerrada para sandwich.", 200, "Básico", false, "horneo");
@@ -261,6 +274,7 @@ public class CargaInicial implements CommandLineRunner {
         panMolde.agregarPaso("Forma y fermenta", "Forma los panes, coloca en molde y fermenta hasta que lleguen al borde.");
         panMolde.agregarPaso("Hornea", "Hornea a 190 grados por treinta y cinco minutos y desmolda caliente.");
         usar(panMolde, "mejorador_pan", "levadura_seca");
+        panMolde.asignarVideo("3211c7hZ-mc", "PAN DE MOLDE. LA RECETA PERFECTA PARA HACER EL MEJOR PAN DE MOLDE EN CASA.", "Alvaro Barrientos Montero", "13:31");
         guardar(panMolde);
 
         Receta ciabatta = nuevaReceta("pan_ciabatta", "Ciabatta de alta hidratación", "Pan de miga abierta y corteza crujiente.", 300, "Avanzado", true, "horneo");
@@ -272,6 +286,7 @@ public class CargaInicial implements CommandLineRunner {
         ciabatta.agregarPaso("Amasa con pliegues", "Integra el resto y trabaja con pliegues cada treinta minutos, tres veces.");
         ciabatta.agregarPaso("Corta y hornea", "Vuelca sobre harina, corta rectángulos y hornea a 230 grados con vapor.");
         usar(ciabatta, "levadura_seca");
+        ciabatta.asignarVideo("GlAx5BWO0eE", "PAN CASERO Alta Hidratacion: Receta Italiana Facil y Deliciosa! 🥖🇮🇹 con Chef Roberta || Aroma Roma", "Chef Roberta Official", "15:30");
         guardar(ciabatta);
 
         Receta queque = nuevaReceta("queque_vegano", "Queque vegano de vainilla", "Queque sin huevo ni lácteos, con bebida de avena.", 85, "Básico", true, "vegetariano");
@@ -283,6 +298,7 @@ public class CargaInicial implements CommandLineRunner {
         queque.agregarPaso("Agrega los liquidos", "Incorpora la bebida de avena y el aceite; mezcla sin batir de más.");
         queque.agregarPaso("Hornea", "Vacía en molde y hornea a 175 grados por cuarenta minutos.");
         usar(queque, "bebida_avena");
+        queque.asignarVideo("B6OiyZD6NUA", "BIZCOCHO VEGANO DE VAINILLA |RECETA FACIL | FELIZMENTE DULCE", "Karla | Felizmente Dulce", "7:15");
         guardar(queque);
 
         Receta tartaVegana = nuevaReceta("tarta_vegetal", "Tarta vegetal de vainilla", "Tarta de vitrina con relleno vegetal, apta para dieta vegetariana.", 140, "Intermedio", true, "vegetariano");
@@ -293,6 +309,7 @@ public class CargaInicial implements CommandLineRunner {
         tartaVegana.agregarPaso("Rellena", "Deja enfriar y rellena con el relleno vegetal usando manga.");
         tartaVegana.agregarPaso("Decora", "Ordena la fruta encima y lleva a frío una hora antes de exhibir.");
         usar(tartaVegana, "relleno_vegetal", "bebida_avena");
+        tartaVegana.asignarVideo("phKEis1ffi0", "TARTA DE FRUTAS VEGANA de frutilla y kiwi", "PABLO ANTONIO FELIPE", "9:25");
         guardar(tartaVegana);
     }
 
@@ -316,20 +333,20 @@ public class CargaInicial implements CommandLineRunner {
         Curso choco = new Curso("curso_chocolateria", "Chocolatería desde el templado",
                 "Ruta completa de chocolatería: curva de temperatura, moldeado y bombonería rellena.",
                 "Básico", porCategoria.get("chocolateria"));
-        choco.agregarClase("La curva de templado", "Por que se templa el chocolate y como medir cada etapa.", null);
+        choco.agregarClase("La curva de templado", "Por qué se templa el chocolate y cómo medir cada etapa.", null);
         choco.agregarClase("Tableta moldeada", "Primera pieza moldeada para fijar la técnica.", porReceta.get("tableta_leche"));
         choco.agregarClase("Bombón relleno", "Capa exterior, relleno y cierre sin fugas.", porReceta.get("bombon_relleno"));
         cursos.save(choco);
 
         Curso vitrina = new Curso("curso_vitrina", "Pastelería de vitrina",
-                "Piezas de rotacion diaria pensadas para exhibición y venta por porcion.",
+                "Piezas de rotación diaria pensadas para exhibición y venta por porción.",
                 "Intermedio", porCategoria.get("pasteleria_vitrina"));
         vitrina.agregarClase("Brownie en placa", "Rendimiento, corte y conservación.", porReceta.get("brownie_vitrina"));
         vitrina.agregarClase("Tartaleta de frutas", "Masa, crema y abrillantado.", porReceta.get("tartaleta_frutas"));
         cursos.save(vitrina);
 
         Curso masas = new Curso("curso_masas", "Masas de hoja y bollería",
-                "Laminado y masas fermentadas dulces, de la teoria a la vitrina.",
+                "Laminado y masas fermentadas dulces, de la teoría a la vitrina.",
                 "Intermedio", porCategoria.get("masas_hoja"));
         masas.agregarClase("Hojaldre de seis vueltas", "Empaste, vueltas y reposos.", porReceta.get("hojaldre_base"));
         masas.agregarClase("Palmeras de azúcar", "Aprovechamiento del recorte de hojaldre.", porReceta.get("palmera_azucar"));
@@ -346,7 +363,7 @@ public class CargaInicial implements CommandLineRunner {
         Curso vegetariano = new Curso("curso_vegetariano", "Pastelería vegetariana",
                 "Reemplazos de huevo y lácteos manteniendo textura y rendimiento de vitrina.",
                 "Básico", porCategoria.get("vegetariano"));
-        vegetariano.agregarClase("Queque sin huevo ni lácteos", "Como reemplazar sin perder miga.", porReceta.get("queque_vegano"));
+        vegetariano.agregarClase("Queque sin huevo ni lácteos", "Cómo reemplazar sin perder miga.", porReceta.get("queque_vegano"));
         vegetariano.agregarClase("Tarta con relleno vegetal", "Relleno estable y terminación.", porReceta.get("tarta_vegetal"));
         vegetariano.agregarClase("Sorbete de fruta", "Postre frío sin lácteos.", porReceta.get("sorbete_frutilla"));
         cursos.save(vegetariano);

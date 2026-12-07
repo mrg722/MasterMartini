@@ -34,6 +34,7 @@ import cl.duoc.mastermartini.ui.components.MartiniAviso
 import cl.duoc.mastermartini.ui.components.MartiniBottomBar
 import cl.duoc.mastermartini.ui.components.MartiniEstadoVacio
 import cl.duoc.mastermartini.ui.components.MartiniTarjetaReceta
+import cl.duoc.mastermartini.ui.components.PortadasRecetas
 import cl.duoc.mastermartini.ui.components.MartiniTituloSeccion
 import cl.duoc.mastermartini.ui.components.MartiniTopBar
 import cl.duoc.mastermartini.ui.components.SeccionPrincipal
@@ -197,6 +198,7 @@ fun CatalogScreen(
                         tieneVideo = receta.video != null,
                         esFavorita = estado.favoritas.contains(receta.id),
                         alAbrir = { alAbrirReceta(receta.id) },
+                        ilustracion = PortadasRecetas.de(receta.id, receta.categoria),
                         alAlternarFavorita = { modelo.alternarFavorita(receta.id) }
                     )
                 }
