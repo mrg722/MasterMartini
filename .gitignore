@@ -20,3 +20,6 @@
 *.jks
 *.keystore
 keystore.properties
+
+# Archivo de la base de datos H2: se regenera solo al arrancar el servicio.
+/servidor/datos/
