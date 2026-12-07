@@ -65,7 +65,18 @@ class ValidacionFormulariosTest {
     /** Verifico que las preferencias acepten cualquier texto y solo rechacen el vacío. */
     @Test
     fun perfilValidoAceptaPreferenciasLibres() {
-        assertTrue(ValidadorPerfil.validar(PerfilUsuario("Persona de prueba", "prueba@example.com", "15/03/1968", "Sin restricciones")).esValido)
+        val perfil = PerfilUsuario(
+            nombre = "Persona de prueba",
+            correo = "prueba@example.com",
+            telefono = "912345678",
+            direccion = "Avenida de prueba 123",
+            rutEmpresa = "76192083-9",
+            tipoNegocio = "pasteleria",
+            tamanoNegocio = "pequeno",
+            fechaNacimiento = "15/03/1968",
+            preferenciasAlimentarias = "Sin restricciones"
+        )
+        assertTrue(ValidadorPerfil.validar(perfil).esValido)
         assertNull(ValidadorPerfil.validarPreferencias("Preferencia de prueba"))
         assertNotNull(ValidadorPerfil.validarPreferencias("   "))
     }

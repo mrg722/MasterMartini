@@ -110,6 +110,15 @@ fun PerfilScreen(
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                            // Muestro el rubro y el tamaño apenas estén cargados:
+                            // es lo que permite segmentar al cliente.
+                            if (perfil.negocioIdentificado) {
+                                Text(
+                                    text = perfil.resumenNegocio,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
                         }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -126,7 +135,7 @@ fun PerfilScreen(
                 MartiniGrupoAjustes(titulo = "Tu cuenta") {
                     MartiniFilaAjuste(
                         titulo = "Editar perfil",
-                        descripcion = "Nombre, correo, foto y preferencias",
+                        descripcion = "Datos personales, foto y datos del negocio",
                         icono = Icons.Filled.Person,
                         alPulsar = alEditar
                     )
@@ -141,7 +150,7 @@ fun PerfilScreen(
                         alPulsar = alAbrirFavoritas
                     )
                     MartiniFilaAjuste(
-                        titulo = "Mis intereses",
+                        titulo = "Mis especialidades",
                         descripcion = if (estado.totalIntereses == 0) {
                             "Elige los temas que te interesan"
                         } else {

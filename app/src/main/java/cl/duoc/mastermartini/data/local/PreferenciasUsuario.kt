@@ -31,6 +31,12 @@ class PreferenciasUsuario(private val contexto: Context) {
         val ONBOARDING_COMPLETO = booleanPreferencesKey("onboarding_completo")
         val FECHA_NACIMIENTO = stringPreferencesKey("fecha_nacimiento")
         val PREFERENCIAS_ALIMENTARIAS = stringPreferencesKey("preferencias_alimentarias")
+        // Datos del negocio, que el caso pide para segmentar a los clientes.
+        val TELEFONO = stringPreferencesKey("telefono")
+        val DIRECCION = stringPreferencesKey("direccion")
+        val RUT_EMPRESA = stringPreferencesKey("rut_empresa")
+        val TIPO_NEGOCIO = stringPreferencesKey("tipo_negocio")
+        val TAMANO_NEGOCIO = stringPreferencesKey("tamano_negocio")
         val FOTO_PERFIL = stringPreferencesKey("foto_perfil")
         val TEMA = stringPreferencesKey("tema_app")
         val NOTIFICACIONES = booleanPreferencesKey("notificaciones_activas")
@@ -68,6 +74,11 @@ class PreferenciasUsuario(private val contexto: Context) {
         PerfilUsuario(
             nombre = preferencias[Claves.NOMBRE].orEmpty(),
             correo = preferencias[Claves.CORREO].orEmpty(),
+            telefono = preferencias[Claves.TELEFONO].orEmpty(),
+            direccion = preferencias[Claves.DIRECCION].orEmpty(),
+            rutEmpresa = preferencias[Claves.RUT_EMPRESA].orEmpty(),
+            tipoNegocio = preferencias[Claves.TIPO_NEGOCIO].orEmpty(),
+            tamanoNegocio = preferencias[Claves.TAMANO_NEGOCIO].orEmpty(),
             fechaNacimiento = preferencias[Claves.FECHA_NACIMIENTO].orEmpty(),
             preferenciasAlimentarias = preferencias[Claves.PREFERENCIAS_ALIMENTARIAS] ?: "Sin restricciones",
             fotoUri = preferencias[Claves.FOTO_PERFIL]
@@ -79,6 +90,11 @@ class PreferenciasUsuario(private val contexto: Context) {
         contexto.almacen.edit { preferencias ->
             preferencias[Claves.NOMBRE] = perfil.nombre.trim()
             preferencias[Claves.CORREO] = perfil.correo.trim()
+            preferencias[Claves.TELEFONO] = perfil.telefono.trim()
+            preferencias[Claves.DIRECCION] = perfil.direccion.trim()
+            preferencias[Claves.RUT_EMPRESA] = perfil.rutEmpresa.trim()
+            preferencias[Claves.TIPO_NEGOCIO] = perfil.tipoNegocio.trim()
+            preferencias[Claves.TAMANO_NEGOCIO] = perfil.tamanoNegocio.trim()
             preferencias[Claves.FECHA_NACIMIENTO] = perfil.fechaNacimiento.trim()
             preferencias[Claves.PREFERENCIAS_ALIMENTARIAS] = perfil.preferenciasAlimentarias.trim()
             perfil.fotoUri?.let { preferencias[Claves.FOTO_PERFIL] = it }
