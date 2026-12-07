@@ -3,6 +3,7 @@ package cl.duoc.mastermartini.data.repository
 import android.content.Context
 import cl.duoc.mastermartini.data.local.PreferenciasUsuario
 import cl.duoc.mastermartini.data.model.PerfilUsuario
+import cl.duoc.mastermartini.data.model.TamanoTexto
 import cl.duoc.mastermartini.data.model.TemaApp
 import kotlinx.coroutines.flow.Flow
 
@@ -67,4 +68,15 @@ class UsuarioRepository(contexto: Context) {
 
     /** Guardo si la persona quiere recibir avisos. */
     suspend fun guardarNotificaciones(activas: Boolean) = preferencias.guardarNotificaciones(activas)
+
+    // --- Accesibilidad ---
+
+    val tamanoTexto: Flow<TamanoTexto> = preferencias.tamanoTexto
+    val altoContraste: Flow<Boolean> = preferencias.altoContraste
+
+    /** Guardo el tamaño de letra elegido. */
+    suspend fun guardarTamanoTexto(tamano: TamanoTexto) = preferencias.guardarTamanoTexto(tamano)
+
+    /** Guardo si queda activado el alto contraste. */
+    suspend fun guardarAltoContraste(activo: Boolean) = preferencias.guardarAltoContraste(activo)
 }

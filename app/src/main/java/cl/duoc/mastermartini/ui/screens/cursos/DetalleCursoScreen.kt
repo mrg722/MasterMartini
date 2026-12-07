@@ -128,14 +128,19 @@ fun DetalleCursoScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
-                    MartiniTarjetaVideo(
-                        titulo = clase.video.titulo,
-                        canal = clase.video.canal,
-                        duracion = clase.video.duracion,
-                        urlMiniatura = clase.video.urlMiniatura,
-                        etiquetaSuperior = "Clase ${indice + 1}",
-                        alReproducir = { alReproducirVideo(clase.video) }
-                    )
+                    // Solo muestro el reproductor si la clase tiene material
+                    // audiovisual cargado en el servicio.
+                    val video = clase.video
+                    if (video != null) {
+                        MartiniTarjetaVideo(
+                            titulo = video.titulo,
+                            canal = video.canal,
+                            duracion = video.duracion,
+                            urlMiniatura = video.urlMiniatura,
+                            etiquetaSuperior = "Clase ${indice + 1}",
+                            alReproducir = { alReproducirVideo(video) }
+                        )
+                    }
 
                     // El botón a la receta solo aparece si la clase tiene una asociada.
                     val recetaId = clase.recetaId

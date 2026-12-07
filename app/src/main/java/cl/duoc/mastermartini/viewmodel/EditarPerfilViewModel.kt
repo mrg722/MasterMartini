@@ -93,6 +93,68 @@ class EditarPerfilViewModel(aplicacion: Application) : AndroidViewModel(aplicaci
         }
     }
 
+    fun cambiarTelefono(valor: String) {
+        if (!puedeEditar()) return
+        estadoMutable.update {
+            it.copy(
+                perfil = it.perfil.copy(telefono = valor),
+                errores = it.errores.copy(telefono = ValidadorPerfil.validarTelefono(valor)),
+                guardado = false,
+                errorOperacion = null
+            )
+        }
+    }
+
+    fun cambiarDireccion(valor: String) {
+        if (!puedeEditar()) return
+        estadoMutable.update {
+            it.copy(
+                perfil = it.perfil.copy(direccion = valor),
+                errores = it.errores.copy(direccion = ValidadorPerfil.validarDireccion(valor)),
+                guardado = false,
+                errorOperacion = null
+            )
+        }
+    }
+
+    fun cambiarRut(valor: String) {
+        if (!puedeEditar()) return
+        estadoMutable.update {
+            it.copy(
+                perfil = it.perfil.copy(rutEmpresa = valor),
+                errores = it.errores.copy(rutEmpresa = ValidadorPerfil.validarRut(valor)),
+                guardado = false,
+                errorOperacion = null
+            )
+        }
+    }
+
+    /** Guardo el rubro elegido en la lista. */
+    fun cambiarTipoNegocio(clave: String) {
+        if (!puedeEditar()) return
+        estadoMutable.update {
+            it.copy(
+                perfil = it.perfil.copy(tipoNegocio = clave),
+                errores = it.errores.copy(tipoNegocio = ValidadorPerfil.validarTipoNegocio(clave)),
+                guardado = false,
+                errorOperacion = null
+            )
+        }
+    }
+
+    /** Guardo el tamaño de negocio elegido en la lista. */
+    fun cambiarTamanoNegocio(clave: String) {
+        if (!puedeEditar()) return
+        estadoMutable.update {
+            it.copy(
+                perfil = it.perfil.copy(tamanoNegocio = clave),
+                errores = it.errores.copy(tamanoNegocio = ValidadorPerfil.validarTamanoNegocio(clave)),
+                guardado = false,
+                errorOperacion = null
+            )
+        }
+    }
+
     fun cambiarFecha(valor: String) {
         if (!puedeEditar()) return
         estadoMutable.update {

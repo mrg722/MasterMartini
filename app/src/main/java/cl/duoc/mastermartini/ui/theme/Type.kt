@@ -82,3 +82,34 @@ val MartiniTypography = Typography(
     labelMedium = cuerpo(14, 20, FontWeight.Medium, 0.4),
     labelSmall = cuerpo(13, 18, FontWeight.Medium, 0.4)
 )
+
+/**
+ * Multiplico el tamaño y el alto de línea de cada estilo por el factor que me
+ * pasen, para que la persona pueda agrandar el texto desde Ajustes.
+ *
+ * Si el factor es 1 devuelvo la escala tal cual, sin crear objetos de más.
+ */
+fun escalarTipografia(base: Typography, factor: Float): Typography {
+    if (factor == 1f) return base
+    fun TextStyle.escalado() = copy(
+        fontSize = fontSize * factor,
+        lineHeight = lineHeight * factor
+    )
+    return Typography(
+        displayLarge = base.displayLarge.escalado(),
+        displayMedium = base.displayMedium.escalado(),
+        displaySmall = base.displaySmall.escalado(),
+        headlineLarge = base.headlineLarge.escalado(),
+        headlineMedium = base.headlineMedium.escalado(),
+        headlineSmall = base.headlineSmall.escalado(),
+        titleLarge = base.titleLarge.escalado(),
+        titleMedium = base.titleMedium.escalado(),
+        titleSmall = base.titleSmall.escalado(),
+        bodyLarge = base.bodyLarge.escalado(),
+        bodyMedium = base.bodyMedium.escalado(),
+        bodySmall = base.bodySmall.escalado(),
+        labelLarge = base.labelLarge.escalado(),
+        labelMedium = base.labelMedium.escalado(),
+        labelSmall = base.labelSmall.escalado()
+    )
+}

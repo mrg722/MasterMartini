@@ -69,7 +69,7 @@ fun CatalogScreen(
                 subtitulo = if (saludo.isBlank()) {
                     "Recetas chilenas paso a paso"
                 } else {
-                    "Hola, $saludo · recetas para hoy"
+                    "Hola, $saludo · contenidos técnicos para hoy"
                 },
                 acciones = {
                     IconButton(onClick = alBuscar) {
@@ -156,14 +156,15 @@ fun CatalogScreen(
             item {
                 MartiniTituloSeccion(
                     titulo = when (estado.filtro) {
-                        FiltroCatalogo.TODAS -> "Recetas del recetario"
+                        FiltroCatalogo.TODAS -> "Recetas del catálogo"
                         FiltroCatalogo.CON_VIDEO -> "Recetas con video"
                         FiltroCatalogo.FAVORITAS -> "Tus recetas guardadas"
                     },
-                    detalle = if (estado.vieneDelServidor) {
-                        "${recetas.size} de ${estado.totalConVideo} recetas tienen video · actualizado desde el servidor"
-                    } else {
-                        "${recetas.size} de ${estado.totalConVideo} recetas tienen video"
+                    detalle = buildString {
+                        append("${recetas.size} ")
+                        append(if (recetas.size == 1) "receta" else "recetas")
+                        append(" · ${estado.totalConVideo} con video")
+                        if (estado.vieneDelServidor) append(" · actualizado desde el servidor")
                     },
                     modifier = Modifier.animateContentSize()
                 )

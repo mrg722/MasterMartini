@@ -28,7 +28,7 @@ class RecetasRepositoryTest : StringSpec({
         dificultad = "Fácil",
         descripcion = "Preparación usada solo en las pruebas.",
         ingredientes = listOf("Ingrediente de prueba"),
-        pasos = listOf(PasoPreparacion("Paso único", "Detalle del paso.")),
+        pasos = listOf(PasoPreparacion(1, "Paso único", "Detalle del paso.")),
         video = VideoReceta("idDePrueba", "Video de prueba", "Canal de prueba")
     )
 
@@ -69,9 +69,9 @@ class RecetasRepositoryTest : StringSpec({
 
         runTest {
             repositorio.actualizarDesdeServidor() shouldBe false
-            // Las cinco recetas chilenas que trae la aplicación siguen disponibles.
-            repositorio.buscarReceta("empanadas_pino") shouldNotBe null
-            repositorio.buscarReceta("charquican") shouldNotBe null
+            // Las recetas de respaldo que trae la aplicación siguen disponibles.
+            repositorio.buscarReceta("empanada_pino") shouldNotBe null
+            repositorio.buscarReceta("bombon_relleno") shouldNotBe null
         }
     }
 

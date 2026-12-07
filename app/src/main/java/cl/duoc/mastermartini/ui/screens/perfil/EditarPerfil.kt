@@ -39,7 +39,16 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.duoc.mastermartini.ui.components.EstadoFormulario
 import cl.duoc.mastermartini.ui.components.MartiniPrimaryButton
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material.icons.filled.Badge
+import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material3.FilterChip
+import cl.duoc.mastermartini.data.model.TamanoNegocio
+import cl.duoc.mastermartini.data.model.TipoNegocio
 import cl.duoc.mastermartini.ui.components.MartiniTextField
+import cl.duoc.mastermartini.ui.components.MartiniTituloSeccion
 import cl.duoc.mastermartini.viewmodel.EditarPerfilViewModel
 
 /**
@@ -152,7 +161,91 @@ fun EditarPerfil(alVolver: () -> Unit, modelo: EditarPerfilViewModel = viewModel
                 iconoInicial = { Icon(Icons.Filled.Restaurant, contentDescription = null) },
                 habilitado = !estado.guardando
             )
+
+            // Datos del negocio. El caso los pide para poder segmentar a los
+            // clientes y prospectos e invitarlos a lo que les sirve.
+            MartiniTituloSeccion(
+                titulo = "Tu negocio",
+                detalle = "Nos sirve para mostrarte el contenido que te corresponde"
+            )
+            MartiniTextField(
+                valor = estado.perfil.telefono, alCambiar = modelo::cambiarTelefono,
+                etiqueta = "Teléfono de contacto", mensajeError = estado.errores.telefono,
+                iconoInicial = { Icon(Icons.Filled.Phone, contentDescription = null) },
+                tipoTeclado = KeyboardType.Phone, habilitado = !estado.guardando
+            )
+            MartiniTextField(
+                valor = estado.perfil.direccion, alCambiar = modelo::cambiarDireccion,
+                etiqueta = "Dirección del negocio", mensajeError = estado.errores.direccion,
+                iconoInicial = { Icon(Icons.Filled.Place, contentDescription = null) },
+                habilitado = !estado.guardando
+            )
+            MartiniTextField(
+                valor = estado.perfil.rutEmpresa, alCambiar = modelo::cambiarRut,
+                etiqueta = "RUT de la empresa (12345678-9)", mensajeError = estado.errores.rutEmpresa,
+                iconoInicial = { Icon(Icons.Filled.Badge, contentDescription = null) },
+                habilitado = !estado.guardando
+            )
+
+            SelectorDeOpciones(
+                titulo = "Rubro",
+                opciones = TipoNegocio.entries.map { it.clave to it.nombre },
+                elegida = estado.perfil.tipoNegocio,
+                mensajeError = estado.errores.tipoNegocio,
+                habilitado = !estado.guardando,
+                alElegir = modelo::cambiarTipoNegocio
+            )
+            SelectorDeOpciones(
+                titulo = "Tamaño del negocio",
+                opciones = TamanoNegocio.entries.map { it.clave to it.nombre },
+                elegida = estado.perfil.tamanoNegocio,
+                mensajeError = estado.errores.tamanoNegocio,
+                habilitado = !estado.guardando,
+                alElegir = modelo::cambiarTamanoNegocio
+            )
+
             MartiniPrimaryButton(text = "Guardar cambios", onClick = modelo::guardarPerfil, enabled = !estado.guardando)
+        }
+    }
+}
+
+/**
+ * Dibujo una lista corta de opciones como chips, para que elegir sea un toque
+ * y no escribir. Lo hice así pensando en quien no tiene mucha práctica con el
+ * teléfono.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SelectorDeOpciones(
+    titulo: String,
+    opciones: List<Pair<String, String>>,
+    elegida: String,
+    mensajeError: String?,
+    habilitado: Boolean,
+    alElegir: (String) -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = titulo,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            opciones.forEach { (clave, nombre) ->
+                FilterChip(
+                    selected = elegida == clave,
+                    onClick = { alElegir(clave) },
+                    enabled = habilitado,
+                    label = { Text(nombre) }
+                )
+            }
+        }
+        if (mensajeError != null) {
+            Text(
+                text = mensajeError,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error
+            )
         }
     }
 }

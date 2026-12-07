@@ -22,7 +22,13 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BakeryDining
 import androidx.compose.material.icons.filled.Cake
+import androidx.compose.material.icons.filled.Cookie
+import androidx.compose.material.icons.filled.Eco
+import androidx.compose.material.icons.filled.Icecream
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.LunchDining
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Kitchen
 import androidx.compose.material.icons.filled.Public
@@ -63,20 +69,24 @@ import cl.duoc.mastermartini.viewmodel.InteresesViewModel
  * vive aquí y no en el modelo.
  */
 private fun iconoDe(interesId: String): ImageVector = when (interesId) {
-    "recetas_saludables" -> Icons.Filled.RestaurantMenu
-    "cocina_facil" -> Icons.Filled.Kitchen
-    "alimentacion_salud" -> Icons.Filled.Favorite
-    "cocina_internacional" -> Icons.Filled.Public
-    "postres_saludables" -> Icons.Filled.Cake
-    else -> Icons.Filled.Timer
+    "chocolateria" -> Icons.Filled.Favorite
+    "pasteleria_vitrina" -> Icons.Filled.Cake
+    "heladeria" -> Icons.Filled.Icecream
+    "bolleria" -> Icons.Filled.BakeryDining
+    "masas_hoja" -> Icons.Filled.Layers
+    "galletas" -> Icons.Filled.Cookie
+    "empanadas" -> Icons.Filled.LunchDining
+    "horneo" -> Icons.Filled.Kitchen
+    "vegetariano" -> Icons.Filled.Eco
+    else -> Icons.Filled.RestaurantMenu
 }
 
-/** Elijo el color de acento de cada interés, también por ser una decisión visual. */
+/** Elijo el color de acento de cada preferencia, también por ser una decisión visual. */
 @Composable
 private fun colorDe(interesId: String): Color = when (interesId) {
-    "recetas_saludables" -> MartiniPeach
-    "cocina_facil" -> MartiniTeal
-    "alimentacion_salud", "postres_saludables" -> MartiniPink
+    "chocolateria", "bolleria" -> MartiniPeach
+    "pasteleria_vitrina", "galletas" -> MartiniPink
+    "heladeria", "vegetariano" -> MartiniTeal
     else -> MartiniBlue
 }
 
@@ -110,14 +120,14 @@ fun InterestsScreen(
         Spacer(modifier = Modifier.height(24.dp))
 
         Text(
-            text = "¿Qué te interesa?",
+            text = "¿Qué contenidos te interesan?",
             fontSize = 26.sp,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onBackground
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = "Selecciona tus preferencias para personalizar tu experiencia",
+            text = "Elige las especialidades que trabajas. Con esto te mostramos las recetas, los cursos y los insumos que te sirven.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

@@ -87,7 +87,7 @@ fun RegisterScreen(
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = "Únete a Master Martini y comienza a disfrutar de una vida más saludable",
+            text = "Crea tu cuenta para acceder a las recetas, los cursos técnicos y los insumos de Master Martini",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

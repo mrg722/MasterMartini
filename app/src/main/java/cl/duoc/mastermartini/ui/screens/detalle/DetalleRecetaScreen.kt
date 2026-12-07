@@ -148,6 +148,55 @@ fun DetalleRecetaScreen(
                 }
             }
 
+            // Muestro los insumos de la marca que usa la receta. Es lo que
+            // conecta el contenido con el catálogo comercial de la empresa.
+            if (receta.tieneProductos) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    MartiniTituloSeccion(
+                        titulo = "Insumos Master Martini",
+                        detalle = "${receta.productos.size} " +
+                            if (receta.productos.size == 1) "producto" else "productos"
+                    )
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = MaterialTheme.shapes.large,
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer
+                        ),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(14.dp)
+                        ) {
+                            receta.productos.forEach { producto ->
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        text = producto.nombre,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                                    )
+                                    if (producto.descripcion.isNotBlank()) {
+                                        Text(
+                                            text = producto.descripcion,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                                        )
+                                    }
+                                    Text(
+                                        text = listOf(producto.linea, producto.formato)
+                                            .filter { it.isNotBlank() }
+                                            .joinToString(" · "),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             // Algunas recetas traen un clip de apoyo además del video principal.
             val complementario = receta.videoComplementario
             if (complementario != null) {

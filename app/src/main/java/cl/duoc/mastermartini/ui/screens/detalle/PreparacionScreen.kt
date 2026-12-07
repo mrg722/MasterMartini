@@ -85,6 +85,16 @@ fun PreparacionScreen(
 
             StepDots(totalPasos = estado.totalPasos, pasoActual = estado.pasoActual)
 
+            // Aviso si el servicio alcanzó a registrar el avance de la persona.
+            estado.avisoGuardado?.let { aviso ->
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = aviso,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
             Spacer(Modifier.height(20.dp))
 
             MartiniPortada(

@@ -16,19 +16,19 @@ import androidx.compose.ui.graphics.luminance
  */
 
 // ---------------------------------------------------------------------------
-// Verdes (marca)
+// Cacao (marca)
 // ---------------------------------------------------------------------------
-/** Soy el verde de marca (4.8:1 sobre crema), con su versión oscura y su clara al lado. */
-val MartiniGreen = Color(0xFF27803F)
-val MartiniGreenDark = Color(0xFF11431F)
-val MartiniGreenLight = Color(0xFFD7EDDC)
+/** Soy el cacao de marca (9:1 sobre crema), con su versión oscura y su clara al lado. */
+val MartiniCacao = Color(0xFF5E3620)
+val MartiniCacaoDark = Color(0xFF3A2012)
+val MartiniCacaoLight = Color(0xFFEFDFD2)
 
 // ---------------------------------------------------------------------------
-// Naranjos / cobre (acento)
+// Cobre tostado (acento)
 // ---------------------------------------------------------------------------
-/** Soy el cobre tostado del acento (5.1:1 con texto blanco encima), con su versión clara al lado. */
-val MartiniOrange = Color(0xFFB9501A)
-val MartiniOrangeLight = Color(0xFFFBE0CD)
+/** Soy el cobre tostado del acento (5.0:1 con texto blanco encima), con su versión clara al lado. */
+val MartiniCobre = Color(0xFFA85A14)
+val MartiniCobreLight = Color(0xFFFBE4CE)
 
 // ---------------------------------------------------------------------------
 // Fondos y superficies (modo claro)

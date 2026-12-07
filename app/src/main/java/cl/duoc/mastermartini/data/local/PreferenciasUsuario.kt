@@ -9,6 +9,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import cl.duoc.mastermartini.data.model.PerfilUsuario
+import cl.duoc.mastermartini.data.model.TamanoTexto
 import cl.duoc.mastermartini.data.model.TemaApp
 
 private val Context.almacen by preferencesDataStore(name = "master_martini_prefs")
@@ -31,9 +32,18 @@ class PreferenciasUsuario(private val contexto: Context) {
         val ONBOARDING_COMPLETO = booleanPreferencesKey("onboarding_completo")
         val FECHA_NACIMIENTO = stringPreferencesKey("fecha_nacimiento")
         val PREFERENCIAS_ALIMENTARIAS = stringPreferencesKey("preferencias_alimentarias")
+        // Datos del negocio, que el caso pide para segmentar a los clientes.
+        val TELEFONO = stringPreferencesKey("telefono")
+        val DIRECCION = stringPreferencesKey("direccion")
+        val RUT_EMPRESA = stringPreferencesKey("rut_empresa")
+        val TIPO_NEGOCIO = stringPreferencesKey("tipo_negocio")
+        val TAMANO_NEGOCIO = stringPreferencesKey("tamano_negocio")
         val FOTO_PERFIL = stringPreferencesKey("foto_perfil")
         val TEMA = stringPreferencesKey("tema_app")
         val NOTIFICACIONES = booleanPreferencesKey("notificaciones_activas")
+        // Accesibilidad: el caso pide pensar en personas con dificultades visuales.
+        val TAMANO_TEXTO = stringPreferencesKey("tamano_texto")
+        val ALTO_CONTRASTE = booleanPreferencesKey("alto_contraste")
         val SESION_ACTIVA = booleanPreferencesKey("sesion_activa")
         val FAVORITAS = stringSetPreferencesKey("recetas_favoritas")
     }
@@ -60,6 +70,11 @@ class PreferenciasUsuario(private val contexto: Context) {
 
     val notificacionesActivas: Flow<Boolean> = contexto.almacen.data.map { it[Claves.NOTIFICACIONES] ?: true }
 
+    // Accesibilidad. Si nunca se tocaron, uso el tamaño normal y sin alto contraste.
+    val tamanoTexto: Flow<TamanoTexto> = contexto.almacen.data.map { TamanoTexto.desdeClave(it[Claves.TAMANO_TEXTO]) }
+
+    val altoContraste: Flow<Boolean> = contexto.almacen.data.map { it[Claves.ALTO_CONTRASTE] ?: false }
+
     // Favoritas: entrego los identificadores de las recetas marcadas.
     val recetasFavoritas: Flow<Set<String>> = contexto.almacen.data.map { it[Claves.FAVORITAS] ?: emptySet() }
 
@@ -68,6 +83,11 @@ class PreferenciasUsuario(private val contexto: Context) {
         PerfilUsuario(
             nombre = preferencias[Claves.NOMBRE].orEmpty(),
             correo = preferencias[Claves.CORREO].orEmpty(),
+            telefono = preferencias[Claves.TELEFONO].orEmpty(),
+            direccion = preferencias[Claves.DIRECCION].orEmpty(),
+            rutEmpresa = preferencias[Claves.RUT_EMPRESA].orEmpty(),
+            tipoNegocio = preferencias[Claves.TIPO_NEGOCIO].orEmpty(),
+            tamanoNegocio = preferencias[Claves.TAMANO_NEGOCIO].orEmpty(),
             fechaNacimiento = preferencias[Claves.FECHA_NACIMIENTO].orEmpty(),
             preferenciasAlimentarias = preferencias[Claves.PREFERENCIAS_ALIMENTARIAS] ?: "Sin restricciones",
             fotoUri = preferencias[Claves.FOTO_PERFIL]
@@ -79,6 +99,11 @@ class PreferenciasUsuario(private val contexto: Context) {
         contexto.almacen.edit { preferencias ->
             preferencias[Claves.NOMBRE] = perfil.nombre.trim()
             preferencias[Claves.CORREO] = perfil.correo.trim()
+            preferencias[Claves.TELEFONO] = perfil.telefono.trim()
+            preferencias[Claves.DIRECCION] = perfil.direccion.trim()
+            preferencias[Claves.RUT_EMPRESA] = perfil.rutEmpresa.trim()
+            preferencias[Claves.TIPO_NEGOCIO] = perfil.tipoNegocio.trim()
+            preferencias[Claves.TAMANO_NEGOCIO] = perfil.tamanoNegocio.trim()
             preferencias[Claves.FECHA_NACIMIENTO] = perfil.fechaNacimiento.trim()
             preferencias[Claves.PREFERENCIAS_ALIMENTARIAS] = perfil.preferenciasAlimentarias.trim()
             perfil.fotoUri?.let { preferencias[Claves.FOTO_PERFIL] = it }
@@ -107,6 +132,20 @@ class PreferenciasUsuario(private val contexto: Context) {
     suspend fun guardarTema(tema: TemaApp) {
         contexto.almacen.edit { preferencias ->
             preferencias[Claves.TEMA] = tema.clave
+        }
+    }
+
+    /** Guardo el tamaño de letra elegido en Ajustes. */
+    suspend fun guardarTamanoTexto(tamano: TamanoTexto) {
+        contexto.almacen.edit { preferencias ->
+            preferencias[Claves.TAMANO_TEXTO] = tamano.clave
+        }
+    }
+
+    /** Guardo si queda activado el modo de alto contraste. */
+    suspend fun guardarAltoContraste(activo: Boolean) {
+        contexto.almacen.edit { preferencias ->
+            preferencias[Claves.ALTO_CONTRASTE] = activo
         }
     }
 

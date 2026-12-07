@@ -1,116 +1,241 @@
 package cl.duoc.mastermartini.data.repository
 
+import cl.duoc.mastermartini.data.model.Categoria
+import cl.duoc.mastermartini.data.model.ClaseCurso
+import cl.duoc.mastermartini.data.model.Curso
 import cl.duoc.mastermartini.data.model.PasoPreparacion
+import cl.duoc.mastermartini.data.model.Producto
 import cl.duoc.mastermartini.data.model.Receta
 import cl.duoc.mastermartini.data.model.VideoReceta
 
 /**
- * Guardo la copia del recetario que viaja dentro de la aplicación.
+ * Guardo una copia reducida del catálogo dentro de la aplicación.
  *
- * La uso cuando el servicio de recetas no está disponible, para que el catálogo
- * nunca quede vacío. Cada video que aparece aquí está verificado y documentado
- * en `recursos/videos-recetas/README.md`.
+ * Existo solo como respaldo: cuando el servicio no responde, la persona ve
+ * contenido en vez de una pantalla vacía. El catálogo completo siempre vive en
+ * la base de datos del servicio.
+ *
+ * El contenido es ficticio, como exige el caso: los insumos son del rubro pero
+ * no corresponden al catálogo comercial real de la empresa.
  */
 internal object RecetasLocales {
 
+    /** Las especialidades del catálogo. */
+    val categorias = listOf(
+        Categoria("chocolateria", "Chocolatería", "Coberturas, templado y bombonería.", "chocolate", 1, 1),
+        Categoria("pasteleria_vitrina", "Pastelería de vitrina", "Tortas y porciones para exhibición.", "torta", 1, 0),
+        Categoria("heladeria", "Heladería", "Bases, sorbetes y helados de crema.", "helado", 1, 0),
+        Categoria("bolleria", "Bollería", "Masas dulces fermentadas.", "pan_dulce", 0, 0),
+        Categoria("masas_hoja", "Masas de hoja", "Hojaldre y laminados.", "hojaldre", 1, 0),
+        Categoria("galletas", "Galletas", "Galletería de mantequilla y rellenas.", "galleta", 0, 0),
+        Categoria("empanadas", "Empanadas", "Masas y rellenos para empanada.", "empanada", 1, 1),
+        Categoria("horneo", "Productos de horneo", "Panadería diaria.", "pan", 0, 0),
+        Categoria("vegetariano", "Vegetariano", "Preparaciones sin ingredientes de origen animal.", "hoja", 1, 0)
+    )
+
+    private val coberturaSemiamarga = Producto(
+        "cobertura_semiamarga", "Cobertura semiamarga 58%",
+        "Cobertura de alto contenido de cacao para templado y bañado.",
+        "Caja 5 kg", "Coberturas", "chocolateria"
+    )
+    private val cremaAvellana = Producto(
+        "crema_avellana", "Crema de avellanas para relleno",
+        "Relleno untuoso listo para usar, estable al corte.",
+        "Balde 6 kg", "Rellenos", "chocolateria"
+    )
+    private val premezclaBrownie = Producto(
+        "premezcla_brownie", "Premezcla para brownie",
+        "Premezcla de cacao para brownie de vitrina.",
+        "Bolsa 10 kg", "Premezclas", "pasteleria_vitrina"
+    )
+    private val pastaFrutilla = Producto(
+        "pasta_frutilla", "Pasta concentrada de frutilla",
+        "Pasta saborizante para helados y rellenos.",
+        "Pote 3 kg", "Pastas", "heladeria"
+    )
+    private val margarinaHojaldre = Producto(
+        "margarina_hojaldre", "Margarina para hojaldre",
+        "Margarina de alto punto de fusión para laminado.",
+        "Caja 10 kg", "Grasas", "masas_hoja"
+    )
+    private val premezclaEmpanada = Producto(
+        "premezcla_empanada", "Premezcla para masa de empanada",
+        "Premezcla que entrega una masa elástica y fácil de estirar.",
+        "Bolsa 10 kg", "Premezclas", "empanadas"
+    )
+    private val bebidaAvena = Producto(
+        "bebida_avena", "Bebida vegetal de avena para pastelería",
+        "Reemplaza la leche en masas y cremas.",
+        "Caja 12 litros", "Bases", "vegetariano"
+    )
+
+    /** Las recetas de respaldo, una por especialidad representativa. */
     val listado = listOf(
         Receta(
-            id = "empanadas_pino",
-            titulo = "Empanadas de pino",
-            minutos = 70,
-            dificultad = "Fácil",
-            descripcion = "Masa horneada rellena de carne, cebolla, huevo y aceituna.",
-            ingredientes = listOf("Masa para empanadas", "Carne picada", "Cebolla", "Huevo duro", "Aceitunas", "Pasas"),
-            pasos = listOf(
-                PasoPreparacion("Prepara el pino", "Cocina la cebolla y la carne hasta que estén bien cocidas."),
-                PasoPreparacion("Rellena la masa", "Agrega pino, huevo, aceituna y pasas a cada disco de masa."),
-                PasoPreparacion("Hornea", "Cierra las empanadas y hornéalas hasta que estén doradas.")
+            id = "bombon_relleno",
+            titulo = "Bombón relleno de avellanas",
+            minutos = 90,
+            dificultad = "Intermedio",
+            descripcion = "Bombón moldeado con cobertura semiamarga y relleno de crema de avellanas.",
+            categoria = "chocolateria",
+            categoriaNombre = "Chocolatería",
+            ingredientes = listOf(
+                "Cobertura semiamarga 58%, 1 kg",
+                "Crema de avellanas, 400 g",
+                "Manteca de cacao, 20 g"
             ),
+            pasos = listOf(
+                PasoPreparacion(1, "Templa la cobertura", "Funde la cobertura a 45 grados, bájala a 27 sobre mármol y súbela a 31 antes de moldear."),
+                PasoPreparacion(2, "Moldea la capa exterior", "Llena el molde de policarbonato, golpea para sacar burbujas y vacía el exceso."),
+                PasoPreparacion(3, "Rellena", "Deja cristalizar diez minutos y rellena hasta tres cuartos con la crema de avellanas."),
+                PasoPreparacion(4, "Cierra y desmolda", "Tapa con cobertura templada, raspa el excedente y enfría a 16 grados antes de desmoldar.")
+            ),
+            productos = listOf(coberturaSemiamarga, cremaAvellana)
+        ),
+        Receta(
+            id = "brownie_vitrina",
+            titulo = "Brownie de vitrina en placa",
+            minutos = 70,
+            dificultad = "Básico",
+            descripcion = "Brownie denso cortado en porciones para exhibición diaria.",
+            categoria = "pasteleria_vitrina",
+            categoriaNombre = "Pastelería de vitrina",
+            ingredientes = listOf(
+                "Premezcla para brownie, 2 kg",
+                "Huevo, 600 g",
+                "Aceite, 400 g",
+                "Agua, 300 g"
+            ),
+            pasos = listOf(
+                PasoPreparacion(1, "Mezcla", "Bate la premezcla con el huevo, el aceite y el agua durante tres minutos a velocidad media."),
+                PasoPreparacion(2, "Extiende", "Vacía en placa de 40 por 60 con papel y empareja a un centímetro y medio."),
+                PasoPreparacion(3, "Hornea", "Hornea a 180 grados por veinticinco minutos; debe quedar húmedo al centro."),
+                PasoPreparacion(4, "Corta", "Enfría por completo antes de cortar en porciones de seis por seis.")
+            ),
+            productos = listOf(premezclaBrownie)
+        ),
+        Receta(
+            id = "sorbete_frutilla",
+            titulo = "Sorbete de frutilla",
+            minutos = 200,
+            dificultad = "Básico",
+            descripcion = "Sorbete de fruta sin lácteos, de color intenso.",
+            categoria = "heladeria",
+            categoriaNombre = "Heladería",
+            vegetariana = true,
+            ingredientes = listOf(
+                "Pasta de frutilla, 400 g",
+                "Agua, 2 litros",
+                "Azúcar, 500 g"
+            ),
+            pasos = listOf(
+                PasoPreparacion(1, "Prepara el jarabe", "Calienta el agua con el azúcar hasta disolver y enfría."),
+                PasoPreparacion(2, "Incorpora la pasta", "Agrega la pasta de frutilla y mezcla hasta integrar."),
+                PasoPreparacion(3, "Mantecado", "Mantécala y conserva a menos 14 grados.")
+            ),
+            productos = listOf(pastaFrutilla)
+        ),
+        Receta(
+            id = "hojaldre_base",
+            titulo = "Masa de hoja básica",
+            minutos = 300,
+            dificultad = "Avanzado",
+            descripcion = "Hojaldre de seis vueltas simples, base de toda la línea laminada.",
+            categoria = "masas_hoja",
+            categoriaNombre = "Masas de hoja",
+            vegetariana = true,
+            ingredientes = listOf(
+                "Harina, 2 kg",
+                "Margarina para hojaldre, 1,2 kg",
+                "Agua fría, 900 g",
+                "Sal, 40 g"
+            ),
+            pasos = listOf(
+                PasoPreparacion(1, "Prepara el amasijo", "Mezcla harina, agua y sal sin desarrollar gluten y deja reposar en frío."),
+                PasoPreparacion(2, "Empasta", "Encierra la margarina en el amasijo y estira a un centímetro."),
+                PasoPreparacion(3, "Da las vueltas", "Realiza seis vueltas simples con veinte minutos de frío entre cada una."),
+                PasoPreparacion(4, "Reposa antes de usar", "Deja la masa en frío dos horas antes de cortar las piezas.")
+            ),
+            productos = listOf(margarinaHojaldre)
+        ),
+        Receta(
+            id = "empanada_pino",
+            titulo = "Empanada de pino de horno",
+            minutos = 120,
+            dificultad = "Intermedio",
+            descripcion = "Empanada de horno con masa de premezcla y relleno de pino.",
+            categoria = "empanadas",
+            categoriaNombre = "Empanadas",
+            ingredientes = listOf(
+                "Premezcla para masa de empanada, 2 kg",
+                "Agua tibia, 800 g",
+                "Carne de vacuno molida, 1 kg",
+                "Cebolla, 1,5 kg",
+                "Huevo duro y aceituna"
+            ),
+            pasos = listOf(
+                PasoPreparacion(1, "Prepara el pino", "Sofríe la cebolla en cubos pequeños, agrega la carne y condimenta; deja enfriar."),
+                PasoPreparacion(2, "Arma la masa", "Mezcla la premezcla con el agua tibia y amasa hasta obtener una masa elástica."),
+                PasoPreparacion(3, "Arma las empanadas", "Estira discos de quince centímetros, rellena y cierra con pliegue."),
+                PasoPreparacion(4, "Hornea", "Pinta con huevo y hornea a 200 grados por veinte minutos.")
+            ),
+            productos = listOf(premezclaEmpanada),
             video = VideoReceta(
                 youtubeId = "BaqZU8LIClc",
-                titulo = "Empanada de pino chilena · receta completa",
-                canal = "Javiera Reymont",
-                duracion = "13 min"
-            ),
-            videoComplementario = VideoReceta(
-                youtubeId = "OTsHlTlPcAE",
-                titulo = "Preparación del pino en 1 minuto",
-                canal = "Ricky Cocina",
-                duracion = "1 min"
+                titulo = "Empanada de pino chilena, receta completa",
+                canal = "Video técnico de referencia"
             )
         ),
         Receta(
-            id = "porotos_granados",
-            titulo = "Porotos granados con mazamorra",
-            minutos = 50,
-            dificultad = "Fácil",
-            descripcion = "Guiso de porotos frescos, zapallo y choclo molido.",
-            ingredientes = listOf("Porotos granados", "Zapallo", "Choclo", "Albahaca", "Cebolla", "Ajo"),
-            pasos = listOf(
-                PasoPreparacion("Cocina los porotos", "Hierve los porotos con zapallo hasta que estén blandos."),
-                PasoPreparacion("Prepara la mazamorra", "Muele el choclo y mézclalo con albahaca."),
-                PasoPreparacion("Integra y sirve", "Agrega la mazamorra a la olla, cocina unos minutos y sirve caliente.")
+            id = "queque_vegano",
+            titulo = "Queque vegano de vainilla",
+            minutos = 85,
+            dificultad = "Básico",
+            descripcion = "Queque sin huevo ni lácteos, con bebida de avena.",
+            categoria = "vegetariano",
+            categoriaNombre = "Vegetariano",
+            vegetariana = true,
+            ingredientes = listOf(
+                "Harina, 1 kg",
+                "Bebida vegetal de avena, 700 ml",
+                "Aceite, 300 g",
+                "Azúcar, 600 g"
             ),
-            video = VideoReceta(
-                youtubeId = "PHTveSdrBdk",
-                titulo = "Porotos granados con mazamorra (cocina chilena)",
-                canal = "Slucook"
+            pasos = listOf(
+                PasoPreparacion(1, "Mezcla los secos", "Junta la harina, el azúcar y el polvo de hornear en un bol."),
+                PasoPreparacion(2, "Agrega los líquidos", "Incorpora la bebida de avena y el aceite; mezcla sin batir de más."),
+                PasoPreparacion(3, "Hornea", "Vacía en molde y hornea a 175 grados por cuarenta minutos.")
+            ),
+            productos = listOf(bebidaAvena)
+        )
+    )
+
+    /** Los cursos de respaldo, apoyados en las recetas de arriba. */
+    val cursos = listOf(
+        Curso(
+            id = "curso_chocolateria",
+            titulo = "Chocolatería desde el templado",
+            descripcion = "Ruta completa de chocolatería: curva de temperatura, moldeado y bombonería rellena.",
+            nivel = "Básico",
+            categoria = "chocolateria",
+            categoriaNombre = "Chocolatería",
+            clases = listOf(
+                ClaseCurso(1, "La curva de templado", "Por qué se templa el chocolate y cómo medir cada etapa."),
+                ClaseCurso(2, "Bombón relleno", "Capa exterior, relleno y cierre sin fugas.", "bombon_relleno")
             )
         ),
-        Receta(
-            id = "pastel_choclo",
-            titulo = "Pastel de choclo",
-            minutos = 75,
-            dificultad = "Media",
-            descripcion = "Preparación horneada de choclo molido sobre pino de carne y pollo.",
-            ingredientes = listOf("Choclo", "Carne picada", "Pollo", "Cebolla", "Huevo duro", "Aceitunas"),
-            pasos = listOf(
-                PasoPreparacion("Prepara el pino", "Cocina carne, cebolla y aliños hasta formar el relleno."),
-                PasoPreparacion("Muele el choclo", "Procesa el choclo con albahaca hasta obtener una pasta."),
-                PasoPreparacion("Arma el pastel", "Dispón el relleno en una fuente y cúbrelo con choclo."),
-                PasoPreparacion("Hornea", "Hornea hasta que la cubierta quede dorada.")
-            ),
-            video = VideoReceta(
-                youtubeId = "ZV4WS3AlAS0",
-                titulo = "Pastel de choclo",
-                canal = "Jon Michelena"
-            )
-        ),
-        Receta(
-            id = "cazuela_vacuno",
-            titulo = "Cazuela de vacuno",
-            minutos = 60,
-            dificultad = "Fácil",
-            descripcion = "Caldo de carne con papas, zapallo, choclo y verduras.",
-            ingredientes = listOf("Asado de tira", "Papas", "Zapallo", "Choclo", "Zanahoria", "Porotos verdes"),
-            pasos = listOf(
-                PasoPreparacion("Cocina la carne", "Hierve la carne con cebolla y aliños hasta formar un caldo."),
-                PasoPreparacion("Agrega verduras", "Incorpora papas, zapallo, zanahoria y choclo."),
-                PasoPreparacion("Termina la cocción", "Añade porotos verdes y cocina hasta que todo esté blando.")
-            ),
-            video = VideoReceta(
-                youtubeId = "Bz2A99mpa8A",
-                titulo = "Cazuela chilena de vacuno en olla a presión",
-                canal = "Magefesa MGF"
-            )
-        ),
-        Receta(
-            id = "charquican",
-            titulo = "Charquicán",
-            minutos = 45,
-            dificultad = "Fácil",
-            descripcion = "Guiso de carne, papas, zapallo y choclo.",
-            ingredientes = listOf("Carne en cubos", "Papas", "Zapallo", "Choclo", "Cebolla", "Ajo"),
-            pasos = listOf(
-                PasoPreparacion("Sofríe la carne", "Cocina la carne con cebolla y ajo."),
-                PasoPreparacion("Incorpora verduras", "Agrega papas, zapallo y caldo hasta que hiervan."),
-                PasoPreparacion("Termina el guiso", "Añade el choclo y cocina hasta que las verduras estén tiernas.")
-            ),
-            video = VideoReceta(
-                youtubeId = "Bgob5Lje4Js",
-                titulo = "Receta fácil de charquicán",
-                canal = "Silvana Cocina",
-                duracion = "Menos de 6 min"
+        Curso(
+            id = "curso_empanadas",
+            titulo = "Empanadas de horno y fritas",
+            descripcion = "Masa, relleno y cierre para producción de empanada en volumen.",
+            nivel = "Básico",
+            categoria = "empanadas",
+            categoriaNombre = "Empanadas",
+            clases = listOf(
+                ClaseCurso(
+                    1, "Empanada de pino", "Pino frío, armado y horneado.", "empanada_pino",
+                    VideoReceta("BaqZU8LIClc", "Empanada de pino chilena, receta completa", "Video técnico de referencia")
+                )
             )
         )
     )

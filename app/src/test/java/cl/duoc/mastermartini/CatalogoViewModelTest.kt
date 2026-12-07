@@ -22,7 +22,7 @@ class CatalogoViewModelTest : StringSpec({
         dificultad = "Fácil",
         descripcion = "Preparación de prueba.",
         ingredientes = listOf(ingrediente),
-        pasos = listOf(PasoPreparacion("Paso", "Detalle.")),
+        pasos = listOf(PasoPreparacion(1, "Paso", "Detalle.")),
         video = if (conVideo) VideoReceta("video_$id", "Video", "Canal") else null
     )
 
