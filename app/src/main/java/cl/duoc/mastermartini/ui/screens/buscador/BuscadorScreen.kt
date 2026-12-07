@@ -1,22 +1,20 @@
 package cl.duoc.mastermartini.ui.screens.buscador
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -24,38 +22,28 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import cl.duoc.mastermartini.data.model.ProductoAlimento
-import cl.duoc.mastermartini.data.model.Receta
-import cl.duoc.mastermartini.data.model.RecetaDelMundo
 import cl.duoc.mastermartini.ui.components.MartiniAviso
 import cl.duoc.mastermartini.ui.components.MartiniEstadoVacio
-import cl.duoc.mastermartini.ui.components.MartiniPortada
 import cl.duoc.mastermartini.ui.components.MartiniPrimaryButton
 import cl.duoc.mastermartini.ui.components.MartiniTarjetaReceta
 import cl.duoc.mastermartini.ui.components.MartiniTextField
 import cl.duoc.mastermartini.ui.components.MartiniTituloSeccion
 import cl.duoc.mastermartini.ui.components.MartiniTopBar
 import cl.duoc.mastermartini.viewmodel.BuscadorViewModel
-import cl.duoc.mastermartini.viewmodel.FuenteBusqueda
 
 /**
- * Busco en tres fuentes distintas según la opción que se elija: el recetario
- * chileno de la aplicación, un recetario internacional o una base pública de
- * productos.
+ * Busco en el catálogo de Master Martini por texto, por especialidad o
+ * quedándome solo con las recetas vegetarianas.
  *
- * Cada opción consulta su propio servicio. Todo lo que muestro me lo entrega
- * [BuscadorViewModel].
+ * Todo sale del servicio propio. Yo no decido nada: muestro lo que me entrega
+ * [BuscadorViewModel] y le aviso lo que la persona toca.
  */
 @Composable
 fun BuscadorScreen(
     alVolver: () -> Unit,
     alAbrirReceta: (String) -> Unit,
-    alAbrirRecetaDelMundo: (String) -> Unit,
     modelo: BuscadorViewModel = viewModel()
 ) {
     val estado by modelo.estado.collectAsState()
@@ -65,7 +53,7 @@ fun BuscadorScreen(
         topBar = {
             MartiniTopBar(
                 titulo = "Buscador",
-                subtitulo = "Recetas chilenas, del mundo y productos",
+                subtitulo = "Recetas, insumos y especialidades",
                 alVolver = alVolver
             )
         }
@@ -73,70 +61,96 @@ fun BuscadorScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(relleno)
-                .padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-            contentPadding = PaddingValues(vertical = 12.dp)
+                .padding(relleno),
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            item {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FuenteBusqueda.entries.forEach { fuente ->
-                        val elegida = fuente == estado.fuente
-                        FilterChip(
-                            selected = elegida,
-                            onClick = { modelo.cambiarFuente(fuente) },
-                            label = { Text(fuente.etiqueta) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                                containerColor = MaterialTheme.colorScheme.surface,
-                                labelColor = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        )
-                    }
-                }
-            }
-
-            // Digo de dónde vienen los datos de la opción elegida, para no dar
-            // a entender que son contenido propio de la aplicación.
-            item {
-                Text(
-                    text = estado.fuente.procedencia,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
             item {
                 MartiniTextField(
                     valor = estado.texto,
                     alCambiar = modelo::cambiarTexto,
-                    etiqueta = estado.fuente.pista,
-                    tipoTeclado = if (estado.fuente.esCodigoDeBarras) {
-                        KeyboardType.Number
-                    } else {
-                        KeyboardType.Text
-                    },
-                    habilitado = !estado.buscando
+                    etiqueta = "Nombre de la receta o del insumo"
                 )
+            }
+
+            item {
+                // Dejo las especialidades en una fila que se desliza, para que
+                // quepan las nueve sin apretar la pantalla.
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    FilterChip(
+                        selected = estado.soloVegetarianas,
+                        onClick = modelo::alternarVegetarianas,
+                        label = { Text("Vegetarianas") }
+                    )
+                    estado.categorias.forEach { categoria ->
+                        FilterChip(
+                            selected = estado.categoriaElegida == categoria.id,
+                            onClick = { modelo.elegirCategoria(categoria.id) },
+                            label = { Text(categoria.nombre) }
+                        )
+                    }
+                }
             }
 
             item {
                 MartiniPrimaryButton(
                     text = if (estado.buscando) "Buscando…" else "Buscar",
                     onClick = modelo::buscar,
-                    enabled = estado.puedeBuscar,
-                    modifier = Modifier.fillMaxWidth()
+                    enabled = estado.puedeBuscar
                 )
             }
 
-            item { MartiniAviso(mensaje = estado.error, esError = true) }
+            item {
+                Text(
+                    text = descripcionDelFiltro(
+                        estado.nombreCategoriaElegida,
+                        estado.soloVegetarianas
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            estado.error?.let { mensaje ->
+                item { MartiniAviso(mensaje = mensaje) }
+            }
 
             if (estado.buscando) {
                 item {
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
+                    ) {
                         CircularProgressIndicator()
                     }
+                }
+            }
+
+            if (estado.resultados.isNotEmpty()) {
+                item {
+                    MartiniTituloSeccion(
+                        titulo = "Resultados",
+                        detalle = "${estado.resultados.size} " +
+                            if (estado.resultados.size == 1) "receta encontrada" else "recetas encontradas"
+                    )
+                }
+                items(estado.resultados, key = { it.id }) { receta ->
+                    MartiniTarjetaReceta(
+                        titulo = receta.titulo,
+                        descripcion = receta.descripcion,
+                        minutos = receta.minutos,
+                        dificultad = receta.dificultad,
+                        urlMiniatura = receta.video?.urlMiniatura,
+                        tieneVideo = receta.tieneVideo,
+                        esFavorita = false,
+                        alAbrir = { alAbrirReceta(receta.id) },
+                        alAlternarFavorita = {}
+                    )
                 }
             }
 
@@ -144,187 +158,21 @@ fun BuscadorScreen(
                 item {
                     MartiniEstadoVacio(
                         titulo = "Sin resultados",
-                        mensaje = "No encontré nada con lo que escribiste. Prueba con otra palabra.",
-                        icono = Icons.AutoMirrored.Filled.MenuBook
+                        mensaje = "No encontré recetas con esos filtros. Prueba con otra palabra o quita la especialidad.",
+                        icono = Icons.Filled.SearchOff
                     )
                 }
-            }
-
-            // Resultados del recetario propio: reutilizo la misma tarjeta del catálogo.
-            if (estado.recetasChilenas.isNotEmpty()) {
-                item {
-                    MartiniTituloSeccion(
-                        titulo = "Recetas chilenas",
-                        detalle = "${estado.recetasChilenas.size} encontradas en el recetario"
-                    )
-                }
-                items(estado.recetasChilenas, key = { it.id }) { receta ->
-                    TarjetaRecetaChilena(receta = receta, alAbrir = { alAbrirReceta(receta.id) })
-                }
-            }
-
-            if (estado.recetasDelMundo.isNotEmpty()) {
-                item {
-                    MartiniTituloSeccion(
-                        titulo = "Recetas del mundo",
-                        detalle = "${estado.recetasDelMundo.size} encontradas · contenido en inglés"
-                    )
-                }
-                items(estado.recetasDelMundo, key = { it.id }) { receta ->
-                    TarjetaRecetaDelMundo(
-                        receta = receta,
-                        alAbrir = { alAbrirRecetaDelMundo(receta.id) }
-                    )
-                }
-            }
-
-            estado.producto?.let { producto ->
-                item { FichaDelProducto(producto = producto) }
             }
         }
     }
 }
 
-/** Dibujo una receta del recetario propio con la misma tarjeta que usa el catálogo. */
-@Composable
-private fun TarjetaRecetaChilena(receta: Receta, alAbrir: () -> Unit) {
-    MartiniTarjetaReceta(
-        titulo = receta.titulo,
-        descripcion = receta.descripcion,
-        minutos = receta.minutos,
-        dificultad = receta.dificultad,
-        urlMiniatura = receta.video?.urlMiniatura,
-        tieneVideo = receta.tieneVideo,
-        esFavorita = false,
-        alAbrir = alAbrir,
-        alAlternarFavorita = {}
-    )
-}
-
-/**
- * Dibujo una receta del recetario internacional: portada, nombre, origen y un
- * resumen. Al tocarla se abre su ficha completa, donde se puede traducir.
- */
-@Composable
-private fun TarjetaRecetaDelMundo(receta: RecetaDelMundo, alAbrir: () -> Unit) {
-    Card(
-        onClick = alAbrir,
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (receta.urlMiniatura.isNotBlank()) {
-                MartiniPortada(
-                    urlMiniatura = receta.urlMiniatura,
-                    descripcion = "Imagen de ${receta.titulo}",
-                    mostrarBotonPlay = false,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(16f / 9f)
-                        .clip(MaterialTheme.shapes.large)
-                )
-            }
-            Column(
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Text(
-                    text = receta.titulo,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                if (receta.resumen.isNotBlank()) {
-                    Text(
-                        text = receta.resumen,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
-                if (receta.instrucciones.isNotBlank()) {
-                    Text(
-                        text = receta.instruccionesResumidas(180),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Text(
-                    text = "Toca para ver la receta completa y traducirla",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-        }
+/** Explico en una línea de dónde salen los resultados y con qué filtros. */
+private fun descripcionDelFiltro(categoria: String?, soloVegetarianas: Boolean): String {
+    val partes = buildList {
+        if (categoria != null) add("especialidad $categoria")
+        if (soloVegetarianas) add("solo vegetarianas")
     }
-}
-
-/** Dibujo la ficha del producto, saltándome los datos que el servicio no entregó. */
-@Composable
-private fun FichaDelProducto(producto: ProductoAlimento) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-    ) {
-        Column(
-            modifier = Modifier.padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Text(
-                text = producto.nombre.ifBlank { "Producto sin nombre registrado" },
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            if (producto.marca.isNotBlank()) DatoDelProducto("Marca", producto.marca)
-            if (producto.cantidad.isNotBlank()) DatoDelProducto("Contenido", producto.cantidad)
-            DatoDelProducto("Código", producto.codigo)
-            if (producto.tieneNotaNutricional) {
-                DatoDelProducto("Nota nutricional", producto.notaNutricional)
-            }
-
-            if (producto.tieneIngredientes) {
-                MartiniTituloSeccion(titulo = "Ingredientes")
-                Text(
-                    text = producto.ingredientes,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            } else {
-                Text(
-                    text = "Este producto todavía no tiene la lista de ingredientes cargada.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-    }
-}
-
-/** Dibujo una fila de la ficha: a la izquierda el nombre del dato y a la derecha su valor. */
-@Composable
-private fun DatoDelProducto(nombre: String, valor: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Text(
-            text = nombre,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f)
-        )
-        Text(
-            text = valor,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(1f)
-        )
-    }
+    val base = "Catálogo propio de Master Martini, servido por su microservicio."
+    return if (partes.isEmpty()) base else "$base Filtrando por ${partes.joinToString(" y ")}."
 }

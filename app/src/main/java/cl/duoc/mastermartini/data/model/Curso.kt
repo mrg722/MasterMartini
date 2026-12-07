@@ -1,17 +1,21 @@
 package cl.duoc.mastermartini.data.model
 
+import com.google.gson.annotations.SerializedName
+
 /**
- * Represento un curso: un conjunto ordenado de clases con video.
+ * Represento un curso de especialidad: un conjunto ordenado de clases.
  *
- * Solo describo el curso. Quién arma la lista de cursos y cómo se buscan es
- * trabajo del repositorio de cursos, no mío.
+ * Solo describo el curso. Quién arma la lista de cursos y de dónde salen es
+ * trabajo del repositorio, no mío.
  */
 data class Curso(
     val id: String,
-    val titulo: String,
+    @SerializedName("nombre") val titulo: String,
     val descripcion: String,
     val nivel: String,
-    val clases: List<ClaseCurso>
+    val categoria: String = "",
+    val categoriaNombre: String = "",
+    val clases: List<ClaseCurso> = emptyList()
 ) {
     val totalClases: Int get() = clases.size
 

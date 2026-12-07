@@ -37,14 +37,14 @@ class CatalogScreenTest {
     }
 
     @Test
-    fun el_catalogo_muestra_las_recetas_del_recetario() {
+    fun el_catalogo_muestra_las_recetas_del_catalogo() {
         reglaCompose.setContent {
             MasterMartiniTheme {
                 CatalogScreen()
             }
         }
 
-        reglaCompose.onNodeWithText("Recetas del recetario").assertIsDisplayed()
-        reglaCompose.onNodeWithText("Empanadas de pino").assertIsDisplayed()
+        reglaCompose.onNodeWithText("Recetas del catálogo").assertIsDisplayed()
+        reglaCompose.onNodeWithText("Bombón relleno de avellanas").assertIsDisplayed()
     }
 }

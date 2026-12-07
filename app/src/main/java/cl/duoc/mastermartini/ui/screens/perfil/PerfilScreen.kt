@@ -162,7 +162,7 @@ fun PerfilScreen(
             item {
                 MartiniTituloSeccion(
                     titulo = "Sobre la aplicación",
-                    detalle = "Master Martini · recetario chileno con videos de cada preparación"
+                    detalle = "Master Martini · recetas, cursos técnicos e insumos para tu negocio"
                 )
             }
 

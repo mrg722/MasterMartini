@@ -181,7 +181,7 @@ fun AjustesScreen(
                 MartiniGrupoAjustes(titulo = "Acerca de") {
                     MartiniFilaAjuste(
                         titulo = "Master Martini",
-                        descripcion = "Versión 1.0 · recetario chileno con videos",
+                        descripcion = "Versión 1.0 · recetas, cursos e insumos Master Martini",
                         icono = Icons.Filled.Info
                     )
                     MartiniFilaAjuste(
