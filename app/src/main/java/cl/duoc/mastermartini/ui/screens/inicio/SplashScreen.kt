@@ -93,7 +93,7 @@ fun SplashScreen(
         Spacer(modifier = Modifier.height(18.dp))
 
         MartiniEtiqueta(
-            texto = "Cada receta con su video",
+            texto = "Recetas, cursos e insumos para tu obrador",
             icono = Icons.Filled.PlayCircle
         )
 
