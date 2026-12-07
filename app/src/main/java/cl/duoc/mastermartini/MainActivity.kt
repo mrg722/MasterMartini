@@ -39,7 +39,11 @@ class MainActivity : ComponentActivity() {
                 TemaApp.OSCURO -> true
             }
 
-            MasterMartiniTheme(modoOscuro = modoOscuro) {
+            MasterMartiniTheme(
+                modoOscuro = modoOscuro,
+                escalaTexto = estadoApp.tamanoTexto.factor,
+                altoContraste = estadoApp.altoContraste
+            ) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background

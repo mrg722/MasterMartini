@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.mastermartini.data.repository.UsuarioRepository
 import cl.duoc.mastermartini.data.model.PerfilUsuario
+import cl.duoc.mastermartini.data.model.TamanoTexto
 import cl.duoc.mastermartini.data.model.TemaApp
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -24,6 +25,8 @@ import java.io.IOException
 data class EstadoAjustes(
     val tema: TemaApp = TemaApp.SISTEMA,
     val notificacionesActivas: Boolean = true,
+    val tamanoTexto: TamanoTexto = TamanoTexto.NORMAL,
+    val altoContraste: Boolean = false,
     val perfil: PerfilUsuario = PerfilUsuario(),
     val existeCuenta: Boolean = false,
     val sesionActiva: Boolean = false,
@@ -48,16 +51,26 @@ class AjustesViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
     val estado: StateFlow<EstadoAjustes> = estadoMutable.asStateFlow()
 
     init {
-        // Junto los cinco flujos del repositorio y vuelco cada cambio al estado.
+        // Junto los siete flujos del repositorio y vuelco cada cambio al estado.
         viewModelScope.launch {
             combine(
                 usuarios.tema,
                 usuarios.notificacionesActivas,
                 usuarios.perfil,
                 usuarios.existeCuenta,
-                usuarios.sesionActiva
-            ) { tema, notificaciones, perfil, existeCuenta, sesionActiva ->
-                Quintupla(tema, notificaciones, perfil, existeCuenta, sesionActiva)
+                usuarios.sesionActiva,
+                usuarios.tamanoTexto,
+                usuarios.altoContraste
+            ) { valores ->
+                Datos(
+                    tema = valores[0] as TemaApp,
+                    notificaciones = valores[1] as Boolean,
+                    perfil = valores[2] as PerfilUsuario,
+                    existeCuenta = valores[3] as Boolean,
+                    sesionActiva = valores[4] as Boolean,
+                    tamanoTexto = valores[5] as TamanoTexto,
+                    altoContraste = valores[6] as Boolean
+                )
             }.collect { datos ->
                 estadoMutable.update {
                     it.copy(
@@ -65,21 +78,62 @@ class AjustesViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
                         notificacionesActivas = datos.notificaciones,
                         perfil = datos.perfil,
                         existeCuenta = datos.existeCuenta,
-                        sesionActiva = datos.sesionActiva
+                        sesionActiva = datos.sesionActiva,
+                        tamanoTexto = datos.tamanoTexto,
+                        altoContraste = datos.altoContraste
                     )
                 }
             }
         }
     }
 
-    // Agrupo los cinco valores combinados, porque combine solo entrega uno.
-    private data class Quintupla(
+    // Agrupo los valores combinados, porque combine solo entrega uno.
+    private data class Datos(
         val tema: TemaApp,
         val notificaciones: Boolean,
         val perfil: PerfilUsuario,
         val existeCuenta: Boolean,
-        val sesionActiva: Boolean
+        val sesionActiva: Boolean,
+        val tamanoTexto: TamanoTexto,
+        val altoContraste: Boolean
     )
+
+    /** Guardo el tamaño de letra elegido. Si ya era ese, no hago nada. */
+    fun cambiarTamanoTexto(tamano: TamanoTexto) {
+        if (tamano == estadoMutable.value.tamanoTexto) return
+        viewModelScope.launch {
+            try {
+                usuarios.guardarTamanoTexto(tamano)
+                estadoMutable.update {
+                    it.copy(mensaje = "Tamaño de letra: ${tamano.etiqueta.lowercase()}", error = null)
+                }
+            } catch (_: IOException) {
+                estadoMutable.update {
+                    it.copy(error = "No se pudo guardar el tamaño de letra. Intenta nuevamente.")
+                }
+            }
+        }
+    }
+
+    /** Activo o desactivo el alto contraste y dejo constancia del cambio. */
+    fun alternarAltoContraste() {
+        val nuevo = !estadoMutable.value.altoContraste
+        viewModelScope.launch {
+            try {
+                usuarios.guardarAltoContraste(nuevo)
+                estadoMutable.update {
+                    it.copy(
+                        mensaje = if (nuevo) "Alto contraste activado" else "Alto contraste desactivado",
+                        error = null
+                    )
+                }
+            } catch (_: IOException) {
+                estadoMutable.update {
+                    it.copy(error = "No se pudo guardar el contraste. Intenta nuevamente.")
+                }
+            }
+        }
+    }
 
     /** Guardo la apariencia elegida y dejo un mensaje de confirmación. Si ya era esa, no hago nada. */
     fun cambiarTema(tema: TemaApp) {

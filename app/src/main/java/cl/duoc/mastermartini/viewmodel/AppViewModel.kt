@@ -3,6 +3,7 @@ package cl.duoc.mastermartini.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import cl.duoc.mastermartini.data.model.TamanoTexto
 import cl.duoc.mastermartini.data.model.TemaApp
 import cl.duoc.mastermartini.data.repository.UsuarioRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,6 +19,8 @@ import kotlinx.coroutines.launch
  */
 data class EstadoApp(
     val tema: TemaApp = TemaApp.SISTEMA,
+    val tamanoTexto: TamanoTexto = TamanoTexto.NORMAL,
+    val altoContraste: Boolean = false,
     val sesionActiva: Boolean = false,
     val registroCompleto: Boolean = false
 ) {
@@ -39,14 +42,18 @@ class AppViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
     val estado: StateFlow<EstadoApp> = estadoMutable.asStateFlow()
 
     init {
-        // Me quedo escuchando los tres datos a la vez y actualizo el estado cuando cambie cualquiera.
+        // Me quedo escuchando los cinco datos a la vez y actualizo el estado
+        // cuando cambie cualquiera de ellos.
         viewModelScope.launch {
             combine(
                 usuarios.tema,
+                usuarios.tamanoTexto,
+                usuarios.altoContraste,
                 usuarios.sesionActiva,
                 usuarios.registroCompleto
-            ) { tema, sesion, registro -> EstadoApp(tema, sesion, registro) }
-                .collect { nuevo -> estadoMutable.update { nuevo } }
+            ) { tema, tamano, contraste, sesion, registro ->
+                EstadoApp(tema, tamano, contraste, sesion, registro)
+            }.collect { nuevo -> estadoMutable.update { nuevo } }
         }
     }
 

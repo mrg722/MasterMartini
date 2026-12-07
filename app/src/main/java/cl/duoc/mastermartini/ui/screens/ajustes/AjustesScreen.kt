@@ -20,6 +20,8 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.icons.filled.Contrast
+import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
@@ -36,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import cl.duoc.mastermartini.data.model.TamanoTexto
 import cl.duoc.mastermartini.data.model.TemaApp
 import cl.duoc.mastermartini.ui.components.MartiniAviso
 import cl.duoc.mastermartini.ui.components.MartiniBottomBar
@@ -79,7 +82,7 @@ fun AjustesScreen(
         topBar = {
             MartiniTopBar(
                 titulo = "Ajustes",
-                subtitulo = "Apariencia, avisos y cuenta",
+                subtitulo = "Apariencia, accesibilidad, avisos y cuenta",
                 alVolver = alVolver
             )
         },
@@ -121,6 +124,40 @@ fun AjustesScreen(
                             }
                         )
                     }
+                }
+            }
+
+            item {
+                // El caso pide pensar en personas con dificultades visuales:
+                // acá pueden agrandar el texto y subir el contraste sin tocar
+                // la configuración del teléfono.
+                MartiniGrupoAjustes(titulo = "Accesibilidad") {
+                    TamanoTexto.entries.forEach { tamano ->
+                        MartiniFilaAjuste(
+                            titulo = tamano.etiqueta,
+                            descripcion = tamano.detalle,
+                            icono = Icons.Filled.FormatSize,
+                            alPulsar = { modelo.cambiarTamanoTexto(tamano) },
+                            control = {
+                                RadioButton(
+                                    selected = estado.tamanoTexto == tamano,
+                                    onClick = { modelo.cambiarTamanoTexto(tamano) }
+                                )
+                            }
+                        )
+                    }
+                    MartiniFilaAjuste(
+                        titulo = "Alto contraste",
+                        descripcion = "Colores más marcados y texto más oscuro",
+                        icono = Icons.Filled.Contrast,
+                        alPulsar = modelo::alternarAltoContraste,
+                        control = {
+                            Switch(
+                                checked = estado.altoContraste,
+                                onCheckedChange = { modelo.alternarAltoContraste() }
+                            )
+                        }
+                    )
                 }
             }
 

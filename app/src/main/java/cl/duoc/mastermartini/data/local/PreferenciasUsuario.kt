@@ -9,6 +9,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import cl.duoc.mastermartini.data.model.PerfilUsuario
+import cl.duoc.mastermartini.data.model.TamanoTexto
 import cl.duoc.mastermartini.data.model.TemaApp
 
 private val Context.almacen by preferencesDataStore(name = "master_martini_prefs")
@@ -40,6 +41,9 @@ class PreferenciasUsuario(private val contexto: Context) {
         val FOTO_PERFIL = stringPreferencesKey("foto_perfil")
         val TEMA = stringPreferencesKey("tema_app")
         val NOTIFICACIONES = booleanPreferencesKey("notificaciones_activas")
+        // Accesibilidad: el caso pide pensar en personas con dificultades visuales.
+        val TAMANO_TEXTO = stringPreferencesKey("tamano_texto")
+        val ALTO_CONTRASTE = booleanPreferencesKey("alto_contraste")
         val SESION_ACTIVA = booleanPreferencesKey("sesion_activa")
         val FAVORITAS = stringSetPreferencesKey("recetas_favoritas")
     }
@@ -65,6 +69,11 @@ class PreferenciasUsuario(private val contexto: Context) {
     val temaApp: Flow<TemaApp> = contexto.almacen.data.map { TemaApp.desdeClave(it[Claves.TEMA]) }
 
     val notificacionesActivas: Flow<Boolean> = contexto.almacen.data.map { it[Claves.NOTIFICACIONES] ?: true }
+
+    // Accesibilidad. Si nunca se tocaron, uso el tamaño normal y sin alto contraste.
+    val tamanoTexto: Flow<TamanoTexto> = contexto.almacen.data.map { TamanoTexto.desdeClave(it[Claves.TAMANO_TEXTO]) }
+
+    val altoContraste: Flow<Boolean> = contexto.almacen.data.map { it[Claves.ALTO_CONTRASTE] ?: false }
 
     // Favoritas: entrego los identificadores de las recetas marcadas.
     val recetasFavoritas: Flow<Set<String>> = contexto.almacen.data.map { it[Claves.FAVORITAS] ?: emptySet() }
@@ -123,6 +132,20 @@ class PreferenciasUsuario(private val contexto: Context) {
     suspend fun guardarTema(tema: TemaApp) {
         contexto.almacen.edit { preferencias ->
             preferencias[Claves.TEMA] = tema.clave
+        }
+    }
+
+    /** Guardo el tamaño de letra elegido en Ajustes. */
+    suspend fun guardarTamanoTexto(tamano: TamanoTexto) {
+        contexto.almacen.edit { preferencias ->
+            preferencias[Claves.TAMANO_TEXTO] = tamano.clave
+        }
+    }
+
+    /** Guardo si queda activado el modo de alto contraste. */
+    suspend fun guardarAltoContraste(activo: Boolean) {
+        contexto.almacen.edit { preferencias ->
+            preferencias[Claves.ALTO_CONTRASTE] = activo
         }
     }
 

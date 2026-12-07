@@ -126,12 +126,80 @@ private val coloresOscuros = darkColorScheme(
 @Composable
 fun MasterMartiniTheme(
     modoOscuro: Boolean = isSystemInDarkTheme(),
+    escalaTexto: Float = 1f,
+    altoContraste: Boolean = false,
     content: @Composable () -> Unit
 ) {
+    val esquema = when {
+        modoOscuro && altoContraste -> coloresOscurosContraste
+        modoOscuro -> coloresOscuros
+        altoContraste -> coloresClarosContraste
+        else -> coloresClaros
+    }
     MaterialTheme(
-        colorScheme = if (modoOscuro) coloresOscuros else coloresClaros,
-        typography = MartiniTypography,
+        colorScheme = esquema,
+        typography = escalarTipografia(MartiniTypography, escalaTexto),
         shapes = MartiniShapes,
         content = content
     )
 }
+
+/**
+ * Armo el esquema claro de alto contraste: mismo fondo claro, pero con texto
+ * casi negro, bordes marcados y el verde de marca oscurecido.
+ *
+ * Lo pide el caso: los usuarios pueden tener dificultades visuales.
+ */
+private val coloresClarosContraste = coloresClaros.copy(
+    primary = Color(0xFF0B4F23),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFBFE6C9),
+    onPrimaryContainer = Color(0xFF042112),
+
+    secondary = Color(0xFF7A3000),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFFFD6BC),
+    onSecondaryContainer = Color(0xFF2E1100),
+
+    background = Color(0xFFFFFDF7),
+    onBackground = Color(0xFF14130F),
+
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF14130F),
+    surfaceVariant = Color(0xFFF2EDE0),
+    onSurfaceVariant = Color(0xFF2E2C26),
+
+    outline = Color(0xFF4A473E),
+    outlineVariant = Color(0xFF6E6A5E),
+
+    error = Color(0xFF8C0B03),
+    onError = Color.White
+)
+
+/**
+ * Armo el esquema oscuro de alto contraste: fondo negro puro y texto blanco,
+ * con los acentos bien claros para que se despeguen del fondo.
+ */
+private val coloresOscurosContraste = coloresOscuros.copy(
+    primary = Color(0xFFA8F0B8),
+    onPrimary = Color(0xFF00220D),
+    primaryContainer = Color(0xFF14512A),
+    onPrimaryContainer = Color(0xFFE2FBE8),
+
+    secondary = Color(0xFFFFCBA8),
+    onSecondary = Color(0xFF2E1100),
+
+    background = Color(0xFF000000),
+    onBackground = Color(0xFFFFFFFF),
+
+    surface = Color(0xFF0C0E0A),
+    onSurface = Color(0xFFFFFFFF),
+    surfaceVariant = Color(0xFF2A2E26),
+    onSurfaceVariant = Color(0xFFF0ECE0),
+
+    outline = Color(0xFFCFC9BA),
+    outlineVariant = Color(0xFF8A857A),
+
+    error = Color(0xFFFFC8BF),
+    onError = Color(0xFF3C0300)
+)
