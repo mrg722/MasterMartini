@@ -34,6 +34,7 @@ import cl.duoc.mastermartini.ui.components.MartiniAviso
 import cl.duoc.mastermartini.ui.components.MartiniBottomBar
 import cl.duoc.mastermartini.ui.components.MartiniEstadoVacio
 import cl.duoc.mastermartini.ui.components.MartiniTarjetaReceta
+import cl.duoc.mastermartini.ui.components.PortadasRecetas
 import cl.duoc.mastermartini.ui.components.MartiniTituloSeccion
 import cl.duoc.mastermartini.ui.components.MartiniTopBar
 import cl.duoc.mastermartini.ui.components.SeccionPrincipal
@@ -161,9 +162,12 @@ fun CatalogScreen(
                         FiltroCatalogo.FAVORITAS -> "Tus recetas guardadas"
                     },
                     detalle = buildString {
+                        // Cuento sobre lo que se está mostrando, no sobre todo
+                        // el catálogo, para que el número calce con la lista.
+                        val conVideo = recetas.count { it.tieneVideo }
                         append("${recetas.size} ")
                         append(if (recetas.size == 1) "receta" else "recetas")
-                        append(" · ${estado.totalConVideo} con video")
+                        if (conVideo > 0) append(" · $conVideo con video")
                         if (estado.vieneDelServidor) append(" · actualizado desde el servidor")
                     },
                     modifier = Modifier.animateContentSize()
@@ -194,6 +198,7 @@ fun CatalogScreen(
                         tieneVideo = receta.video != null,
                         esFavorita = estado.favoritas.contains(receta.id),
                         alAbrir = { alAbrirReceta(receta.id) },
+                        ilustracion = PortadasRecetas.de(receta.id, receta.categoria),
                         alAlternarFavorita = { modelo.alternarFavorita(receta.id) }
                     )
                 }

@@ -27,11 +27,37 @@ object RetrofitInstance {
         "http://127.0.0.1:8080/"
     )
 
+    /** Dirección del servicio oEmbed de YouTube, que confirma la ficha de un video. */
+    const val URL_VIDEOS = "https://www.youtube.com/"
+
     private val cliente: OkHttpClient by lazy {
         OkHttpClient.Builder()
             .connectTimeout(3, TimeUnit.SECONDS)
             .readTimeout(5, TimeUnit.SECONDS)
             .build()
+    }
+
+    /**
+     * Cliente para los servicios de internet.
+     *
+     * Le doy más tiempo de espera que al de la red local, porque sale a
+     * internet y la latencia es otra.
+     */
+    private val clienteInternet: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .connectTimeout(8, TimeUnit.SECONDS)
+            .readTimeout(12, TimeUnit.SECONDS)
+            .build()
+    }
+
+    /** Entrego el servicio que confirma la ficha de los videos en YouTube. */
+    val videos: VideosApiService by lazy {
+        Retrofit.Builder()
+            .baseUrl(URL_VIDEOS)
+            .client(clienteInternet)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+            .create(VideosApiService::class.java)
     }
 
     /** Entrego un servicio por cada dirección conocida, para poder probarlas en orden. */

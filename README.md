@@ -1,97 +1,112 @@
 # Master Martini
 
-Recetario de cocina chilena con video en cada preparación. Proyecto académico de Desarrollo de
-Aplicaciones Móviles (DSY1105), Duoc UC.
+Plataforma móvil de contenidos técnicos para **Master Martini Chile SPA**,
+comercializadora de insumos para alimentos.
 
-**Autor:** Martín Reyes
-**Repositorio:** https://github.com/mrg722/MasterMartini
-**Planificación:** [Tablero en Trello](https://trello.com/b/ZhIslBEj/mastermartini)
+La aplicación entrega recetas, cursos de especialidad y fichas de insumos a
+clientes y prospectos del rubro gastronómico: panaderías, pastelerías,
+chocolaterías, casinos y restaurantes. Cada receta muestra los insumos de la
+empresa que utiliza, que es el sentido del producto: **contenidos de valor
+vinculados a sus productos**.
 
-El proyecto tiene dos partes:
-
-| Carpeta | Qué es |
-|---|---|
-| `app/` | Aplicación Android en Kotlin con Jetpack Compose y Material 3 |
-| `servidor/` | Microservicio REST en Spring Boot que entrega el recetario |
-
-Documentación: [manual de uso](docs/manual-de-uso.md) · [arquitectura](docs/arquitectura.md) ·
-[cómo generar el APK firmado](docs/apk-firmado.md) · [servidor](servidor/README.md)
+Proyecto académico de la asignatura **DSY1105 Desarrollo de Aplicaciones
+Móviles**, Duoc UC. Es un MVP, no una aplicación productiva.
 
 ---
 
 ## Qué hace la aplicación
 
-- **Inicio, registro e intereses.** El registro valida nombre, correo, contraseña, confirmación y
-  términos. La selección de intereses se guarda en el teléfono.
-- **Catálogo.** Cinco recetas chilenas con buscador por nombre, descripción o ingrediente y filtros
-  por todas, con video o favoritas.
-- **Ficha y preparación.** Cada receta trae ingredientes, pasos uno a uno y su video.
-- **Cursos.** Cuatro rutas de aprendizaje armadas con los mismos videos del recetario.
-- **Perfil y ajustes.** Perfil editable con foto desde cámara o galería, apariencia clara u oscura
-  y administración de la cuenta local.
-- **Recetario desde el servicio.** La aplicación pide las recetas al microservicio; si no responde,
-  usa la copia que trae incluida y sigue funcionando igual.
-- **Consultar un producto.** Desde el catálogo se puede escribir el código de barras de un envase
-  y revisar su marca, su contenido y sus ingredientes.
+- **Catálogo.** 18 recetas técnicas repartidas en 9 especialidades, cada una con
+  su video, sus pasos de preparación y los insumos que usa.
+- **Buscador.** Por texto, por especialidad o solo recetas vegetarianas. El
+  filtro lo resuelve la base de datos del servicio, no el teléfono.
+- **Cursos.** 5 rutas de aprendizaje con sus clases enlazadas a recetas.
+- **Preparación paso a paso.** El avance se guarda en el servicio, así la
+  persona retoma donde quedó.
+- **Perfil de negocio.** Nombre, correo, teléfono, dirección, RUT de empresa,
+  rubro y tamaño, para segmentar a los clientes.
+- **Encuesta de intereses** por especialidad.
+- **Accesibilidad.** Tres tamaños de letra y modo de alto contraste, además del
+  tema claro y oscuro.
+- **Sin conexión.** Si el servicio no responde, la aplicación usa una copia
+  reducida del catálogo y avisa de dónde salieron los datos.
 
 ---
 
 ## Arquitectura
 
-La dependencia va siempre en una sola dirección:
+```
+┌──────────────┐   GET recetas, categorías,    ┌───────────┐      ┌──────────────┐
+│  Aplicación  │   productos, cursos           │  Servicio │      │  Base H2     │
+│   Android    │ ────────────────────────────► │  Spring   │ ───► │  9 tablas    │
+│   Compose    │ ◄──────────────────────────── │   Boot    │ ◄─── │              │
+│              │   POST avance de preparación  └───────────┘      └──────────────┘
+└──────┬───────┘
+       │ GET ficha del video
+       ▼
+  oEmbed de YouTube
+```
+
+Dentro de la aplicación, las dependencias van en una sola dirección:
 
 ```
-UI (pantallas, navegación)  →  ViewModel  →  Repository  →  Modelos, DataStore y API
+UI (Compose)  →  ViewModel  →  Repository  →  Modelos, DataStore y Retrofit
 ```
 
-- Los modelos no conocen Compose, ni pantallas, ni ViewModels.
-- Las pantallas no tocan el almacenamiento ni las listas de datos: piden su estado a un ViewModel.
+- Los modelos no conocen Compose ni ViewModels.
+- Las pantallas no tocan DataStore ni Retrofit.
 - El grafo de navegación solo navega.
+
+El detalle está en [docs/arquitectura.md](docs/arquitectura.md).
+
+### Estructura
 
 ```
 app/src/main/java/cl/duoc/mastermartini/
 ├── data/
-│   ├── model/        Receta, PasoPreparacion, Curso, ClaseCurso, VideoReceta,
-│   │                 PerfilUsuario, Interest, TemaApp, OrigenRecetas
-│   ├── local/        PreferenciasUsuario (DataStore)
-│   ├── remote/       ApiService, ProductosApiService y RetrofitInstance
-│   ├── repository/   Recetas, Cursos, Intereses, Usuario, FotoPerfil, AlmacenRecetas
-│   └── validation/   ValidadorRegistro y ValidadorPerfil
-├── viewmodel/        Uno por pantalla, con su data class de estado y StateFlow
-└── ui/
-    ├── components/   Piezas visuales reutilizables
-    ├── navigation/   Rutas y grafo
-    ├── screens/      Una carpeta por pantalla
-    └── theme/        Paleta, tipografía y esquemas claro y oscuro
-```
+│   ├── local/        PreferenciasUsuario (DataStore, 18 claves)
+│   ├── model/        Receta, Categoria, Producto, Curso, PerfilUsuario,
+│   │                 AvancePreparacion, FichaVideo, TemaApp, TamanoTexto
+│   ├── remote/       ApiService (nuestro servicio), VideosApiService (YouTube)
+│   ├── repository/   Recetas, Cursos, Preparacion, Videos, Usuario, Intereses
+│   └── validation/   ValidadorRegistro, ValidadorPerfil
+├── ui/
+│   ├── components/   Componentes reutilizables de Material 3
+│   ├── navigation/   13 rutas y el grafo
+│   ├── screens/      14 pantallas
+│   └── theme/        Paleta, tipografía y formas
+└── viewmodel/        13 ViewModels, todos con StateFlow
 
-El detalle está en [docs/arquitectura.md](docs/arquitectura.md).
+servidor/src/main/java/cl/duoc/mastermartini/servidor/
+├── controlador/      CatalogoControlador, PreparacionControlador
+├── entidad/          7 entidades JPA
+├── modelo/           DTOs de respuesta
+├── repositorio/      5 repositorios Spring Data
+└── servicio/         Mapeador y carga inicial del catálogo
+```
 
 ---
 
 ## Tecnologías
 
-| Para qué | Qué se usa |
+| Capa | Qué se usa |
 |---|---|
-| Interfaz | Jetpack Compose, Material 3 |
+| Interfaz | Kotlin, Jetpack Compose, Material 3 |
 | Navegación | Navigation Compose |
-| Estado | AndroidX ViewModel y StateFlow |
+| Estado | ViewModel + StateFlow |
 | Almacenamiento local | Preferences DataStore |
-| Consumo HTTP | Retrofit con conversor Gson y corrutinas |
-| Reproducción de video | WebView con el reproductor embebido de YouTube |
-| Pruebas de lógica | Kotest sobre JUnit 5, con MockK y kotlinx-coroutines-test |
-| Pruebas de interfaz | Compose UI Test |
-| Microservicio | Spring Boot 3.5 con Java 21 |
+| Red | Retrofit 2.11 + Gson + OkHttp |
+| Servicio | Spring Boot 3.5.16, Java 21 |
+| Persistencia | Spring Data JPA + H2 en archivo |
+| Pruebas | Kotest, JUnit 5, MockK, coroutines-test, Compose UI Test |
 
 ---
 
 ## Requisitos
 
-- Android Studio con el SDK de Android API 37.
-- JDK 25 para el demonio de Gradle, según `gradle/gradle-daemon-jvm.properties`. El JBR que viene
-  con Android Studio sirve.
-- JDK 21 para el microservicio.
-- Gradle Wrapper 9.8.2, Android Gradle Plugin 9.4.1 y Kotlin 2.4.21.
+- Android Studio con JDK 21 o superior.
+- Un emulador o un teléfono con Android 8.0 (API 26) o superior.
+- Para el servicio, JDK 21.
 
 ---
 
@@ -99,108 +114,113 @@ El detalle está en [docs/arquitectura.md](docs/arquitectura.md).
 
 ### 1. El microservicio
 
-Desde `servidor/`:
-
+```bash
+cd servidor
+./gradlew bootRun
 ```
-gradlew.bat bootRun
+
+Queda escuchando en `http://localhost:8080`. La primera vez crea la base H2 en
+`servidor/datos/` y la llena con el catálogo. Para comprobarlo:
+
+```bash
+curl http://localhost:8080/api/estado
 ```
 
-Queda escuchando en el puerto 8080. Para comprobarlo: `curl http://localhost:8080/api/estado`.
+La consola web de la base, para ver las tablas, está en
+`http://localhost:8080/h2` (usuario y contraseña: `mastermartini`).
 
 ### 2. La aplicación
 
-Desde la raíz del proyecto:
+Abrir el proyecto en Android Studio y pulsar **Run**. O por consola:
 
+```bash
+./gradlew installDebug
 ```
-gradlew.bat :app:assembleDebug
-```
-
-El APK de depuración queda en `app\build\outputs\apk\debug\app-debug.apk`.
 
 ### 3. Que la aplicación alcance el microservicio
 
-La aplicación consume dos servicios distintos:
+Desde el emulador, el equipo se ve como `10.0.2.2`. Si el cortafuegos bloquea
+esa ruta, la aplicación intenta una segunda dirección que funciona con:
 
-| Servicio | Para qué | Necesita el servidor local |
-|---|---|---|
-| Microservicio propio, en `servidor/` | Entrega el recetario | Sí |
-| [Open Food Facts](https://world.openfoodfacts.org/), base pública y colaborativa de alimentos | Consulta de un producto por su código de barras | No, sale a internet |
-
-Para el microservicio, la aplicación prueba dos direcciones, en este orden:
-
-1. `http://10.0.2.2:8080/` — la forma habitual en que el emulador alcanza el computador.
-2. `http://127.0.0.1:8080/` — funciona ejecutando antes:
-
-```
+```bash
 adb reverse tcp:8080 tcp:8080
 ```
 
-La segunda existe porque, si el cortafuegos de Windows bloquea la primera, la aplicación igual
-puede conectarse. Cuando lo logra, bajo el título del catálogo aparece *actualizado desde el
-servidor*. Si ninguna responde, el catálogo se muestra con la copia local.
+En un teléfono físico hay que usar la dirección del equipo en la red local.
 
-En un teléfono físico hay que reemplazar la dirección por la del computador en la red local.
+**Si el servicio no está levantado la aplicación igual funciona**: muestra una
+copia reducida del catálogo y lo dice en pantalla.
+
+---
+
+## Endpoints del servicio
+
+| Método | Ruta | Qué entrega |
+|---|---|---|
+| GET | `/api/categorias` | Las 9 especialidades con su conteo |
+| GET | `/api/productos` | Los insumos; acepta `?categoria=` |
+| GET | `/api/recetas` | Las recetas; acepta `?buscar=`, `?categoria=`, `?vegetariana=` |
+| GET | `/api/recetas/vegetarianas` | Solo las aptas para cocina vegetariana |
+| GET | `/api/recetas/{id}` | Ficha con pasos, ingredientes e insumos |
+| GET | `/api/cursos` | Los cursos; acepta `?categoria=` |
+| GET | `/api/cursos/{id}` | Curso con sus clases |
+| GET | `/api/preparaciones/{usuario}` | Avance guardado |
+| POST | `/api/preparaciones` | Guarda el avance de una preparación |
+| GET | `/api/estado` | Salud del servicio y conteos |
 
 ---
 
 ## Cómo correr las pruebas
 
-```
-gradlew.bat :app:testDebugUnitTest
-```
-
-```
-gradlew.bat :app:connectedDebugAndroidTest
+```bash
+./gradlew testDebugUnitTest          # 43 pruebas unitarias
+./gradlew connectedDebugAndroidTest  # 2 pruebas de interfaz, con el emulador abierto
+cd servidor && ./gradlew test        # 1 prueba de contexto del servicio
 ```
 
-| Archivo | Qué comprueba | Herramientas |
-|---|---|---|
-| `ValidacionFormulariosTest` | Reglas de registro y de perfil | JUnit 4 |
-| `RecetasRepositoryTest` | Que el repositorio se quede con lo del servicio, que pruebe la dirección siguiente y que vuelva al recetario local | Kotest, MockK, coroutines-test |
-| `CatalogoViewModelTest` | Búsqueda, filtros y estado del catálogo | Kotest |
-| `ProductosRepositoryTest` | Que traduzca la respuesta del servicio público y distinga "no existe" de "falló la consulta" | Kotest, MockK, coroutines-test |
-| `CatalogScreenTest` | Que el catálogo se dibuje con su buscador, sus filtros y sus recetas | Compose UI Test |
-
-Las pruebas unitarias y las de interfaz **no se empaquetan dentro del APK**: corren desde Android
-Studio o desde Gradle.
+| Suite | Qué comprueba |
+|---|---|
+| `ValidacionNegocioTest` | RUT con módulo 11, teléfono, dirección, rubro y tamaño |
+| `ValidacionFormulariosTest` | Nombre, correo, contraseña y fecha de nacimiento |
+| `AccesibilidadTest` | Tamaños de letra y escalado de la tipografía |
+| `CatalogoViewModelTest` | Filtros y estado del catálogo |
+| `CatalogoApiTest` | Filtros por especialidad y vegetarianas, con y sin servicio |
+| `PreparacionRepositoryTest` | Que el avance se mande al servicio y que no reviente sin él |
+| `RecetasRepositoryTest` | Que se use el servicio y que se vuelva a la copia local |
+| `CatalogScreenTest` | Que el catálogo se dibuje con su buscador y sus filtros |
 
 ---
 
 ## Limitaciones conocidas
 
-Están dichas a propósito, para no presentar como terminado lo que no lo está.
-
-- La cuenta y la sesión son locales. No hay autenticación remota ni verificación de credenciales.
-- El interruptor de notificaciones guarda la preferencia, pero la aplicación no envía ni programa
-  notificaciones.
-- Los cursos agrupan videos de terceros: no hay seguimiento de avance, cuestionarios ni
-  certificaciones.
-- Al eliminar la cuenta se limpia la referencia a la foto en DataStore, pero el archivo de imagen
-  ya copiado a la carpeta privada de la aplicación no se borra.
-- La pantalla de intereses no deja premarcados los intereses ya guardados.
-- El microservicio guarda las recetas en memoria: no hay base de datos y los datos se reinician
-  con el servicio.
+- La cuenta y la sesión son locales: no hay autenticación contra un servidor.
+- El interruptor de notificaciones guarda la preferencia, pero la aplicación no
+  envía avisos.
+- Los cursos no llevan seguimiento de avance ni certificados.
+- La base de datos del servicio es H2 en archivo, pensada para el prototipo.
+- El contenido del catálogo es **ficticio**, como exige el caso: los insumos son
+  verosímiles del rubro pero no corresponden al catálogo comercial real.
+- La identidad visual es propia del prototipo: el socio formador no entregó
+  colores ni logotipo corporativos.
 
 ---
 
-## Sobre los videos
+## Sobre el material audiovisual
 
-Los videos no se descargan ni se alojan en el repositorio. La aplicación usa sus identificadores
-públicos, las miniaturas de YouTube y enlaces a los canales originales.
+Las recetas enlazan videos públicos de YouTube. La aplicación no los descarga ni
+los aloja: guarda el identificador y los reproduce desde YouTube, dando el
+crédito del canal. Antes de mostrarlos comprueba contra el servicio oEmbed que
+siguen publicados.
 
-La correspondencia entre cada receta y su video fue revisada por título y contenido. La duración es
-un dato distinto: solo se indica cuando se pudo confirmar en la fuente.
+El detalle está en [docs/creditos-imagenes.md](docs/creditos-imagenes.md).
 
-| Receta | Canal | Correspondencia | Duración |
-|---|---|---|---|
-| Empanadas de pino | [Javiera Reymont](https://www.youtube.com/watch?v=BaqZU8LIClc) | Verificada | 13 min |
-| Porotos granados con mazamorra | [Slucook](https://www.youtube.com/watch?v=PHTveSdrBdk) | Verificada | No confirmada |
-| Pastel de choclo | [Jon Michelena](https://youtu.be/ZV4WS3AlAS0) | Verificada | No confirmada |
-| Cazuela de vacuno | [Magefesa MGF](https://www.youtube.com/watch?v=Bz2A99mpa8A) | Verificada | No confirmada |
-| Charquicán | [Silvana Cocina](https://www.youtube.com/watch?v=Bgob5Lje4Js) | Verificada | Menos de 6 min |
+---
 
-Las empanadas incluyen además un clip complementario de
-[Ricky Cocina](https://www.youtube.com/watch?v=OTsHlTlPcAE), declarado como 1 minuto. Es un apoyo
-parcial y no reemplaza el tutorial completo.
+## Documentación
 
-El detalle de la selección está en [recursos/videos-recetas/README.md](recursos/videos-recetas/README.md).
+| Documento | Para qué |
+|---|---|
+| [docs/arquitectura.md](docs/arquitectura.md) | Las capas y la regla de dependencias |
+| [docs/apk-firmado.md](docs/apk-firmado.md) | Cómo generar el APK firmado |
+| [docs/creditos-imagenes.md](docs/creditos-imagenes.md) | Créditos del material audiovisual |
+| `entregables/` | Manual de uso, documento de demostrables y presentación |

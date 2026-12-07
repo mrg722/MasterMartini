@@ -33,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import cl.duoc.mastermartini.data.model.VideoReceta
 import cl.duoc.mastermartini.ui.components.MartiniPortada
+import cl.duoc.mastermartini.ui.components.PortadasRecetas
 import cl.duoc.mastermartini.ui.components.MartiniPrimaryButton
 import cl.duoc.mastermartini.ui.components.MartiniTopBar
 import cl.duoc.mastermartini.ui.components.StepDots
@@ -101,6 +102,7 @@ fun PreparacionScreen(
                 urlMiniatura = video?.urlMiniatura,
                 descripcion = "Imagen de ${receta.titulo}",
                 mostrarBotonPlay = video != null,
+                ilustracion = PortadasRecetas.de(receta.id, receta.categoria),
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(16f / 9f)

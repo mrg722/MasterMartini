@@ -28,6 +28,7 @@ import cl.duoc.mastermartini.ui.components.MartiniAviso
 import cl.duoc.mastermartini.ui.components.MartiniEstadoVacio
 import cl.duoc.mastermartini.ui.components.MartiniPrimaryButton
 import cl.duoc.mastermartini.ui.components.MartiniTarjetaReceta
+import cl.duoc.mastermartini.ui.components.PortadasRecetas
 import cl.duoc.mastermartini.ui.components.MartiniTextField
 import cl.duoc.mastermartini.ui.components.MartiniTituloSeccion
 import cl.duoc.mastermartini.ui.components.MartiniTopBar
@@ -149,6 +150,7 @@ fun BuscadorScreen(
                         tieneVideo = receta.tieneVideo,
                         esFavorita = false,
                         alAbrir = { alAbrirReceta(receta.id) },
+                        ilustracion = PortadasRecetas.de(receta.id, receta.categoria),
                         alAlternarFavorita = {}
                     )
                 }

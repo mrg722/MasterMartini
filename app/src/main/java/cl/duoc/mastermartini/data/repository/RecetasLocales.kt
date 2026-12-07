@@ -90,7 +90,13 @@ internal object RecetasLocales {
                 PasoPreparacion(3, "Rellena", "Deja cristalizar diez minutos y rellena hasta tres cuartos con la crema de avellanas."),
                 PasoPreparacion(4, "Cierra y desmolda", "Tapa con cobertura templada, raspa el excedente y enfría a 16 grados antes de desmoldar.")
             ),
-            productos = listOf(coberturaSemiamarga, cremaAvellana)
+            productos = listOf(coberturaSemiamarga, cremaAvellana),
+            video = VideoReceta(
+                youtubeId = "jljTmkGSDXg",
+                titulo = "¡Bombones de CHOCOLATE caseros, fáciles y deliciosos! | Receta Irresistible 🍫😍  | QUIERO CUPCAKES",
+                canal = "Quiero Cupcakes",
+                duracion = "10:28"
+            )
         ),
         Receta(
             id = "brownie_vitrina",
@@ -112,7 +118,13 @@ internal object RecetasLocales {
                 PasoPreparacion(3, "Hornea", "Hornea a 180 grados por veinticinco minutos; debe quedar húmedo al centro."),
                 PasoPreparacion(4, "Corta", "Enfría por completo antes de cortar en porciones de seis por seis.")
             ),
-            productos = listOf(premezclaBrownie)
+            productos = listOf(premezclaBrownie),
+            video = VideoReceta(
+                youtubeId = "tuc5Ez2ISxI",
+                titulo = "Brownies: receta original de Palmer´s House",
+                canal = "Isabel Vermal",
+                duracion = "5:17"
+            )
         ),
         Receta(
             id = "sorbete_frutilla",
@@ -133,7 +145,13 @@ internal object RecetasLocales {
                 PasoPreparacion(2, "Incorpora la pasta", "Agrega la pasta de frutilla y mezcla hasta integrar."),
                 PasoPreparacion(3, "Mantecado", "Mantécala y conserva a menos 14 grados.")
             ),
-            productos = listOf(pastaFrutilla)
+            productos = listOf(pastaFrutilla),
+            video = VideoReceta(
+                youtubeId = "RSTlsi0zBek",
+                titulo = "HELADO DE FRESA CASERO CON SOLO 3 INGREDIENTES + VÁMONOS DE PASEO 🌊 | POSTRES CON IXCHEL",
+                canal = "Postres con Ixchel",
+                duracion = "3:35"
+            )
         ),
         Receta(
             id = "hojaldre_base",
@@ -156,7 +174,13 @@ internal object RecetasLocales {
                 PasoPreparacion(3, "Da las vueltas", "Realiza seis vueltas simples con veinte minutos de frío entre cada una."),
                 PasoPreparacion(4, "Reposa antes de usar", "Deja la masa en frío dos horas antes de cortar las piezas.")
             ),
-            productos = listOf(margarinaHojaldre)
+            productos = listOf(margarinaHojaldre),
+            video = VideoReceta(
+                youtubeId = "SqhCHnB7H-w",
+                titulo = "HOJALDRE CASERO PARA PRINCIPIANTES",
+                canal = "Cocina fácil con MJ",
+                duracion = "5:53"
+            )
         ),
         Receta(
             id = "empanada_pino",
@@ -181,9 +205,10 @@ internal object RecetasLocales {
             ),
             productos = listOf(premezclaEmpanada),
             video = VideoReceta(
-                youtubeId = "BaqZU8LIClc",
-                titulo = "Empanada de pino chilena, receta completa",
-                canal = "Video técnico de referencia"
+                youtubeId = "W5SLPDdEa70",
+                titulo = "PINO PARA EMPANADA CHILENA. Así se hace el PINO MÁS DELICIOSO para rellenar la empanada perfecta.",
+                canal = "Alvaro Barrientos Montero",
+                duracion = "14:37"
             )
         ),
         Receta(
@@ -206,7 +231,13 @@ internal object RecetasLocales {
                 PasoPreparacion(2, "Agrega los líquidos", "Incorpora la bebida de avena y el aceite; mezcla sin batir de más."),
                 PasoPreparacion(3, "Hornea", "Vacía en molde y hornea a 175 grados por cuarenta minutos.")
             ),
-            productos = listOf(bebidaAvena)
+            productos = listOf(bebidaAvena),
+            video = VideoReceta(
+                youtubeId = "B6OiyZD6NUA",
+                titulo = "BIZCOCHO VEGANO DE VAINILLA | RECETA FACIL | FELIZMENTE DULCE",
+                canal = "Karla | Felizmente Dulce",
+                duracion = "7:15"
+            )
         )
     )
 
